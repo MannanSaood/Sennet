@@ -1,14 +1,99 @@
-# Sennet
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="web/public/brand/sennet-wordmark-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="web/public/brand/sennet-wordmark-light.svg">
+    <img src="web/public/brand/sennet-wordmark-light.svg" width="340" alt="Sennet">
+  </picture>
 
-Sennet connects application traces, logs, metrics, agent executions and financial workflow events in one self-hosted investigation workspace.
+  <p><strong>Follow the evidence across infrastructure, autonomous systems, networks, and financial workflows.</strong></p>
+  <p>Self-hosted connected observability with explicit trust, durability, and causality boundaries.</p>
 
-The repository now includes a tenant-scoped control plane, OTLP/HTTP ingestion (JSON and protobuf), a durable local development store, a Kafka-to-ClickHouse streaming path, a React investigation UI, and a Linux network agent. **Production capacity and high availability must be measured on your deployment.** The compose stack is a single-replica evaluation environment.
+  <p>
+    <a href="docs/implementation-status.md">Current status</a> ·
+    <a href="docs/install.md">Quickstart</a> ·
+    <a href="docs/platform-architecture-proposal.md">Architecture</a> ·
+    <a href="docs/audit-validation.md">Validation</a> ·
+    <a href="docs/brand/sennet-brand-guide.md">Brand</a>
+  </p>
+
+  <img src="https://img.shields.io/badge/Go-1.24-176d91?style=flat-square" alt="Go 1.24">
+  <img src="https://img.shields.io/badge/Node-22-48795d?style=flat-square" alt="Node 22">
+  <img src="https://img.shields.io/badge/deployment-self--hosted-ffb547?style=flat-square" alt="Self-hosted">
+  <img src="https://img.shields.io/badge/release-evaluation-f0a15b?style=flat-square" alt="Evaluation release">
+</div>
+
+<br>
+
+![Sennet evidence aperture following a deterministic request across connected systems](docs/release-evidence/visual/hero-evidence-aperture-desktop.png)
+
+Sennet reconstructs one event across application traces, logs, metrics, agent executions, network observations, and financial lifecycle records. It keeps observed parents, span links, domain identifiers, event time, receive time, queue time, and processing time distinct—because correlation is not causality.
+
+> [!IMPORTANT]
+> Sennet is a substantial working foundation, not evidence of Datadog-scale capacity, high availability, regulatory compliance, or production readiness. The shipped Compose topology is a single-replica evaluation environment. Measure your own deployment before making capacity or availability claims.
+
+## What you can investigate
+
+| Surface | Evidence available now | Current boundary |
+|---|---|---|
+| Infrastructure and applications | Traces, logs, metrics, service dependencies, waterfalls | Large-graph and long-term rollup work remains |
+| Autonomous systems | Runs, handoffs, retries, loops, token and cost provenance, critical path | Evaluation pipelines and policy management remain |
+| Financial operations | Exact decimal values, sequence gaps, invalid transitions, lifecycle inspection | Operational evidence only; Sennet is not a ledger |
+| Network telemetry | Linux traffic counters and bounded flow observations | Kernel-specific probes remain opt-in and require validation |
+| Telemetry pipeline | Admission, Kafka durability, ClickHouse analytics, lag and partial states | Distributed HA and sustained-load results are not established |
+| Investigation workspace | Shared scope, alternate visualizations, saved views, dashboards, monitors | Some control-plane management remains backend-only |
+
+The interface never substitutes demo records into a workspace. Marketing examples use a deterministic fixture and are visibly labelled **Demo**.
+
+## See the system, not another chart
+
+The workspace keeps query, time range, timezone, environment, service, tenant, and selection context stable while the representation changes.
+
+- Time series, comparison windows, percentiles, annotations, and distributions
+- Pipeline, tunnel, topology, and evidence-backed dependency views
+- Nonlinear transmission timeline for services, agents, tools, queues, network, and financial state
+- Agent DAGs with handoffs, parallel branches, retries, cancellations, cost, and critical path
+- Financial lifecycle inspection with exact values, delay, duplicates, sequence gaps, and affected dependencies
+- Saved dashboards with backend persistence, immutable versions, synchronized variables, and explicit unavailable states
+
+## How evidence moves
+
+```text
+OTLP / domain events / agents
+             │
+             ▼
+     authenticated gateway
+       validation + scope
+             │
+       ┌─────┴──────────────┐
+       ▼                    ▼
+ local durable store    Kafka admission
+   (development)             │
+                             ▼
+                    storage consumer
+                             │
+                             ▼
+                    ClickHouse analytics
+                             │
+             ┌───────────────┴──────────────┐
+             ▼                              ▼
+      query/control API              investigation UI
+```
+
+PostgreSQL stores identity and control metadata in the streaming topology. Kafka provides durable ingestion. Consumers commit offsets only after analytics persistence, and browser queries remain tenant- and time-bounded.
+
+Read the [architecture](docs/platform-architecture-proposal.md) for trust boundaries, acknowledgement semantics, query limits, and remaining work.
 
 ## Run locally
 
-Requirements: Go 1.24+, Node 22+, Python 3 (optional fixture generator).
+### Requirements
 
-Generate a random bootstrap credential and put it in your shell as `INIT_API_KEY`; use `sk_` followed by at least 32 random hexadecimal characters. Do not commit it.
+- Go 1.24 or newer
+- Node.js 22 or newer
+- Python 3, only if you want to send the deterministic evaluation fixture
+
+### 1. Start the backend
+
+Create a development bootstrap credential. Use `sk_` followed by at least 32 random hexadecimal characters; never commit it.
 
 ```powershell
 $env:INIT_API_KEY = 'sk_' + [guid]::NewGuid().ToString('N') + [guid]::NewGuid().ToString('N')
@@ -19,9 +104,11 @@ cd backend
 go run .
 ```
 
+### 2. Start the product workspace
+
 In a second terminal:
 
-```sh
+```powershell
 $env:VITE_SENNET_DEVELOPMENT_SESSION_TOKEN = $env:SENNET_DEVELOPMENT_SESSION_TOKEN
 $env:VITE_SENNET_DEVELOPMENT_TENANT = $env:SENNET_DEVELOPMENT_TENANT
 cd web
@@ -29,33 +116,38 @@ npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. The development-only session token is accepted only when `SENNET_AUTH_MODE=development`; production builds ignore the matching Vite variables. The development server proxies requests to localhost:8080, and the backend binds to loopback by default. Create an **ingestion-only** key in Workspace for collectors; use a reader key for read-only users.
+Open [http://localhost:5173](http://localhost:5173). The development server proxies API requests to `localhost:8080`. Development session variables are ignored by production builds.
 
-For optional, clearly identified evaluation data, set `SENNET_API_KEY` to an ingestion key and run:
+Create an **ingestion-only** key in the workspace for collectors. Use a reader key for read-only humans.
 
-```sh
+### 3. Send optional evaluation data
+
+```powershell
+$env:SENNET_API_KEY = 'sk_your_ingestion_key'
 python examples/send_fixture.py
 ```
 
+The fixture is deterministic, documented, and explicitly identified as evaluation data.
+
 ## Streaming evaluation stack
 
-Set `INIT_API_KEY`, `SENNET_POSTGRES_PASSWORD` and `SENNET_CLICKHOUSE_PASSWORD` to random values (hexadecimal passwords avoid URL escaping in the compose DSN), then:
+Set random `INIT_API_KEY`, `SENNET_POSTGRES_PASSWORD`, and `SENNET_CLICKHOUSE_PASSWORD` values, then run:
 
 ```sh
 docker compose -f deploy/compose.yaml up --build --wait
 ```
 
-Open http://localhost:8088. Data persists in Docker volumes. PostgreSQL stores identities and configuration; Kafka provides durable ingestion; the consumer batches observations into ClickHouse. Browser queries use parameterized tenant filters. Never expose the internal database or broker ports publicly.
+Open [http://localhost:8088](http://localhost:8088). Data persists in Docker volumes. PostgreSQL stores identities and configuration, Kafka handles durable admission, and the consumer batches observations into ClickHouse.
 
-For managed production services, configure PostgreSQL TLS, Kafka TLS/SASL, ClickHouse HTTPS, a TLS ingress, topic replication/minimum ISR, storage replicas, backups and tenant budgets. `SENNET_ENV=production` rejects startup unless PostgreSQL, Kafka and ClickHouse are configured. The shipped compose file does not establish HA or a throughput guarantee.
+Before a production deployment, configure TLS, Kafka replication and minimum ISR, replicated ClickHouse tables, backups, tenant budgets, and an authenticated ingress. `SENNET_ENV=production` rejects startup unless PostgreSQL, Kafka, and ClickHouse are configured.
 
 ## Collect signals
 
-- OTLP/HTTP: `/v1/traces`, `/v1/logs`, `/v1/metrics`; bearer ingestion key; JSON or protobuf; gzip supported.
-- Domain events: `POST /api/events`, 1–1,000 records, up to 4 MiB decoded; stable IDs required for replay.
-- Collector example: [deploy/otel-collector.yaml](deploy/otel-collector.yaml), with a persistent exporter queue. Set its endpoint and scoped key explicitly.
-- Python instrumentation: [sdk/python/sennet.py](sdk/python/sennet.py) provides nested spans, context propagation, decimal financial events and a disk outbox.
-- Linux network collector: build `agent`, configure it, and run `sudo sennet start`. `sennet top` displays real local rates/history; `sennet top --json` prints a snapshot. Windows does not support local eBPF collection.
+- **OTLP/HTTP** — `/v1/traces`, `/v1/logs`, and `/v1/metrics`; JSON or protobuf; gzip supported.
+- **Domain events** — `POST /api/events`; 1–1,000 records; stable IDs required for replay.
+- **OpenTelemetry Collector** — [deploy/otel-collector.yaml](deploy/otel-collector.yaml) includes a persistent exporter queue.
+- **Python SDK** — [sdk/python/sennet.py](sdk/python/sennet.py) supports nested spans, context propagation, exact decimal events, and a disk outbox.
+- **Linux network collector** — durable bounded spooling, real counters, measured rates, and explicit unsupported states.
 
 ```yaml
 # /etc/sennet/config.yaml
@@ -67,20 +159,44 @@ state_dir: "/var/lib/sennet"
 log_level: "info"
 ```
 
-The agent spools unacknowledged observations (20 MiB cap), reports unavailable collection explicitly, uses network deadlines and preserves queued records across restarts. Optional socket/drop probes using kernel-specific layouts are disabled by default; enabling `SENNET_EXPERIMENTAL_KERNEL_PROBES=true` requires validation against your kernel. Do not mistake BTF detection for verified CO-RE portability.
+Windows does not support local eBPF collection. Optional layout-dependent probes are disabled unless `SENNET_EXPERIMENTAL_KERNEL_PROBES=true`; enabling them requires validation against the target kernel.
 
-## Interfaces and limits
+## Repository map
 
-The workspace includes searchable/paginated explorers, service dependencies, trace waterfalls, saved views, scoped key creation/revocation and internal error-count monitors. Monitors evaluate every 30 seconds in bounded batches; no outbound messages are sent. Explorers clearly label page-based summaries and partial trace results. Financial events preserve decimal strings; this is operational observability, not a ledger.
+| Path | Purpose |
+|---|---|
+| [`backend/`](backend/) | Go ingestion, identity, control, query, and persistence services |
+| [`web/`](web/) | React consumer site, documentation, and investigation workspace |
+| [`agent/`](agent/) | Rust Linux network collector and terminal interface |
+| [`sdk/`](sdk/) | Application instrumentation and domain-event helpers |
+| [`deploy/`](deploy/) | Compose, Kubernetes, collector, and deployment configuration |
+| [`dashboards/`](dashboards/) | Operational dashboard definitions |
+| [`examples/`](examples/) | Deterministic evaluation fixtures and integrations |
+| [`docs/`](docs/) | Architecture, contracts, audits, runbooks, brand, and release evidence |
 
-Team administration, commercial billing and direct cloud cost-provider integrations are not enabled in the new application. Legacy implementations remain isolated from the production routes. This prevents unimplemented integrations or global legacy credentials from being represented as working capabilities.
-
-## Verification and migration
+## Verify the repository
 
 ```sh
 cd backend && go test ./...
 cd ../agent && cargo test --locked
-cd ../web && npm run lint && npm run build
+cd ../web && npm run lint && npm run build && npm run test:browser
 ```
 
-See [implementation status](docs/implementation-status.md), [deployment and migration](docs/DEPLOY.md), and [architecture](docs/platform-architecture-proposal.md). Legacy SQLite data and keys are **not automatically assigned to a new tenant**. Keep the old database for controlled export and explicit ownership mapping; do not copy global credentials into shared production.
+The browser suite covers responsive layouts, reduced motion, keyboard operation, route restoration, protected-route loading boundaries, error states, and horizontal overflow. Executed evidence is recorded in [docs/audit-validation.md](docs/audit-validation.md) and [docs/release-evidence](docs/release-evidence/).
+
+## Current release boundary
+
+Local backend, SDK, SQLite evaluation, and the product interface are locally testable. The distributed evaluation deployment still requires environment-specific Compose execution, failure testing, restore drills, and sustained-load measurement. Production remains blocked on the gates in [implementation status](docs/implementation-status.md).
+
+Legacy data and keys are not automatically assigned to a new tenant. Keep old databases offline until ownership mapping and secret migration are explicit.
+
+---
+
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="web/public/brand/sennet-symbol-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="web/public/brand/sennet-symbol-light.svg">
+    <img src="web/public/brand/sennet-symbol-light.svg" width="48" alt="Sennet signal aperture">
+  </picture>
+  <p><strong>Observe the whole system. Follow only the evidence it contains.</strong></p>
+</div>

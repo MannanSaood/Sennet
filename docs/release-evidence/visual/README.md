@@ -4,6 +4,8 @@ This folder holds final browser screenshots and verification notes for the immer
 
 - `home-desktop-final.png` — complete consumer narrative at 1440 px.
 - `home-mobile.png` — intentional 390 px consumer layout.
+- `hero-evidence-aperture-desktop.png` — interactive deterministic-trace hero at desktop width.
+- `hero-evidence-aperture-mobile.png` — responsive hero at 390 px with the evidence map in its bounded horizontal viewport.
 - `docs-desktop.png` — documentation learning environment and pending-footage contract.
 - `workspace-transmission.png` — real local backend, transmission visualization, 60 events in the active window.
 - `workspace-tablet.png` — real local backend workspace at 1024 px.

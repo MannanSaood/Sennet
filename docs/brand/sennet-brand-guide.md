@@ -1,5 +1,13 @@
 # Sennet brand guide
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../web/public/brand/sennet-wordmark-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="../../web/public/brand/sennet-wordmark-light.svg">
+    <img src="../../web/public/brand/sennet-wordmark-light.svg" width="320" alt="Sennet signal aperture and wordmark">
+  </picture>
+</p>
+
 ## Direction: the signal aperture
 
 The Sennet mark combines two balanced observation fields around one routed `S` path. The opposing fields create a stable circular footprint while the open center keeps the signal route legible. Signal amber and mineral blue mark transmission from an originating event to resolved evidence. The construction suggests observation and convergence without becoming an eye, shield, or generic enclosure.

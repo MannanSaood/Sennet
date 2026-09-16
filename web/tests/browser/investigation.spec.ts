@@ -99,3 +99,22 @@ test('brand, docs, URL restoration, reduced motion, and overflow', async ({page}
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
   expect(consoleErrors).toEqual([]);
 });
+
+test('evidence aperture preserves truth, keyboard control, and reduced motion', async ({page}) => {
+  const consoleErrors:string[]=[]; page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text())});
+  await mock(page);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.goto('/');
+  const aperture=page.locator('.evidence-aperture');
+  await expect(aperture.getByText('PRODUCT DEMONSTRATION',{exact:true})).toBeVisible();
+  await expect(page.locator('.opening__kicker')).toContainText('demo-7f34b91a');
+  const settlement=page.getByRole('button',{name:/Settlement: Capture/});
+  await settlement.focus();
+  await expect(settlement).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(settlement).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('.evidence-aperture__inspector')).toContainText('one corrected sequence gap');
+  await expect(page.locator('.evidence-aperture__spine')).toHaveCSS('animation-name','none');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
+  expect(consoleErrors).toEqual([]);
+});
