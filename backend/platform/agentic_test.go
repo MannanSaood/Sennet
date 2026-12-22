@@ -80,3 +80,55 @@ func TestAgentTokenAndConventionValidation(t *testing.T) {
 		t.Fatal("content without explicit retention accepted")
 	}
 }
+
+func TestParentCyclesTerminate(t *testing.T) {
+	s, h, a, _ := fixture(t)
+	now := time.Now().UnixMilli()
+	events := []Event{agentEvent("1", "x", "y", "task", "one", now, 10), agentEvent("2", "y", "x", "task", "two", now+1, 10), agentEvent("3", "z", "z", "task", "three", now+2, 10)}
+	if err := validateEvents("a", events); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Write(context.Background(), events); err != nil {
+		t.Fatal(err)
+	}
+	window := "&from=" + strconv64(now-1) + "&to=" + strconv64(now+2000)
+	for _, path := range []string{"/api/agent-runs?run_id=run-1" + window, "/api/trace?trace_id=trace" + window} {
+		done := make(chan int, 1)
+		go func() { done <- call(h, "GET", path, a, nil).Code }()
+		select {
+		case code := <-done:
+			if code != 200 {
+				t.Fatalf("%s: %d", path, code)
+			}
+		case <-time.After(5 * time.Second):
+			t.Fatalf("%s did not return", path)
+		}
+	}
+}
+
+func TestStepsOfOneTaskAreNotRetries(t *testing.T) {
+	s, h, a, _ := fixture(t)
+	now := time.Now().UnixMilli()
+	events := []Event{}
+	for i := int64(0); i < 7; i++ {
+		id := strconv64(i + 1)
+		events = append(events, agentEvent(id, "s"+id, "", "tool", "steady", now+i, 1))
+	}
+	flaky := agentEvent("9", "f", "", "task", "flaky", now+20, 1)
+	flaky.Attributes["agent.attempt"] = "6"
+	events = append(events, flaky)
+	if err := validateEvents("a", events); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.Write(context.Background(), events); err != nil {
+		t.Fatal(err)
+	}
+	var got AgentRunResponse
+	w := call(h, "GET", "/api/agent-runs?run_id=run-1&from="+strconv64(now-1)+"&to="+strconv64(now+2000), a, nil)
+	if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Findings) != 2 || got.Findings[0] != (AgentFinding{"retry_storm", "flaky", 6}) || got.Findings[1] != (AgentFinding{"retry", "flaky", 6}) {
+		t.Fatalf("unexpected findings: %+v", got.Findings)
+	}
+}
