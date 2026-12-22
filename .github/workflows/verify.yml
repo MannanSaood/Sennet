@@ -40,6 +40,35 @@ jobs:
         working-directory: agent
         env:
           CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER: aarch64-linux-gnu-gcc
+  connection-probes:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y clang-18 llvm-18 libbpf-dev
+      - name: Rebuild the probes and compare them with the checked-in objects
+        run: |
+          mkdir /tmp/probes
+          sh agent/connection-probes/build.sh /tmp/probes
+          for arch in x86_64 aarch64; do
+            cmp /tmp/probes/connections.$arch.o agent/connection-probes/connections.$arch.o
+          done
+  failure-lab:
+    # Real failures against real kernels; the two images ship different ones.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: dtolnay/rust-toolchain@stable
+      - run: sudo apt-get update && sudo apt-get install -y nftables
+      - run: cargo build --locked
+        working-directory: agent
+      - run: sudo "$(which python)" tests/failure_lab.py agent/target/debug/sennet
   web:
     runs-on: ubuntu-latest
     steps:
@@ -63,8 +92,8 @@ jobs:
     env:
       INIT_API_KEY: sk_ci_evaluation_only_12345678901234567890
       SENNET_API_KEY: sk_ci_evaluation_only_12345678901234567890
-      SENNET_DEVELOPMENT_SESSION_TOKEN: ses_ci_evaluation_only_12345678901234567890
-      SENNET_SESSION_TOKEN: ses_ci_evaluation_only_12345678901234567890
+      SENNET_DEVELOPMENT_SESSION_TOKEN: dev_ci_evaluation_only_12345678901234567890
+      SENNET_SESSION_TOKEN: dev_ci_evaluation_only_12345678901234567890
       SENNET_POSTGRES_PASSWORD: ci_database_only
       SENNET_CLICKHOUSE_PASSWORD: ci_analytics_only
       SENNET_OPERATOR_TOKEN: ci_operator_metrics_only_1234567890

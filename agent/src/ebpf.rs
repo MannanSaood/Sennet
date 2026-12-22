@@ -271,13 +271,7 @@ impl EbpfManager {
         // Load the eBPF binary with proper alignment for ELF parsing
         // NOTE: Must use include_bytes_aligned! instead of include_bytes! because
         // the ELF parser requires 8-byte aligned memory, which include_bytes! doesn't guarantee
-        #[cfg(feature = "embed_bpf")]
-        let ebpf_bytes: &[u8] =
-            include_bytes_aligned!(concat!(env!("OUT_DIR"), "/sennet_ebpf.bin"));
-
-        #[cfg(not(feature = "embed_bpf"))]
-        let ebpf_bytes: &[u8] =
-            include_bytes_aligned!("../sennet-ebpf/target/bpfel-unknown-none/release/sennet-ebpf");
+        let ebpf_bytes: &[u8] = include_bytes_aligned!("../ebpf/sennet_ebpf.bin");
 
         // Debug: Log embedded binary info
         tracing::info!("eBPF binary size: {} bytes", ebpf_bytes.len());

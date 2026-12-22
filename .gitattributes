@@ -1,0 +1,5 @@
+*.sh text eol=lf
+*.bpf.c text eol=lf
+*.jsonl text eol=lf
+*.o binary
+*.bin binary

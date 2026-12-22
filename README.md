@@ -5,24 +5,58 @@
     <img src="web/public/brand/sennet-wordmark-light.svg" width="340" alt="Sennet">
   </picture>
 
-  <p><strong>Follow the evidence across infrastructure, autonomous systems, networks, and financial workflows.</strong></p>
-  <p>Self-hosted connected observability with explicit trust, durability, and causality boundaries.</p>
+  <h1>Find out who killed your connection</h1>
+  <p>Sennet records how TCP connections end, inside the Linux kernel, and tells you<br>the cause, the evidence and the fix. If it cannot prove it, it says so.</p>
 
   <p>
-    <a href="docs/implementation-status.md">Current status</a> ·
-    <a href="docs/install.md">Quickstart</a> ·
-    <a href="docs/platform-architecture-proposal.md">Architecture</a> ·
-    <a href="docs/audit-validation.md">Validation</a> ·
-    <a href="docs/brand/sennet-brand-guide.md">Brand</a>
+    <a href="docs/connection-failures.md">Guide</a> ·
+    <a href="tests/failure_lab.py">Failure lab</a> ·
+    <a href="#the-sennet-platform">Platform</a>
   </p>
-
-  <img src="https://img.shields.io/badge/Go-1.24-176d91?style=flat-square" alt="Go 1.24">
-  <img src="https://img.shields.io/badge/Node-22-48795d?style=flat-square" alt="Node 22">
-  <img src="https://img.shields.io/badge/deployment-self--hosted-ffb547?style=flat-square" alt="Self-hosted">
-  <img src="https://img.shields.io/badge/release-evaluation-f0a15b?style=flat-square" alt="Evaluation release">
 </div>
 
-<br>
+```console
+$ sennet why client.jsonl --peer server.jsonl
+2026-01-01 00:05:53  orders-api  10.0.1.15:48210 -> 10.0.2.40:5432
+  [LIKELY] A device between the two servers dropped the idle connection
+    - this host received a reset
+    - 'payments-db' recorded the whole connection and never sent a reset
+    - the connection was silent for 352s, past the 350s AWS NAT/NLB and 240s Azure Load Balancer defaults
+  Next: Set TCP keepalive, or the client pool's idle limit, below the shortest idle timeout on the path.
+```
+
+## Try it
+
+On Linux 5.8 or newer (x86-64 or ARM64):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/MannanSaood/Sennet/main/install.sh | sudo sh
+sudo sennet watch
+```
+
+No account, no Kubernetes and no packet contents: nothing leaves the machine.
+
+- **An answer, not a packet dump.** Resets, refusals, timeouts, firewall drops, full accept queues,
+  oversized packets, idle timeouts and crashed processes each get a named cause and a next step.
+- **History from before the failure.** Every connection keeps a short flight recording in the kernel, so
+  the evidence already exists when it breaks. Add `--service` to the installer to keep recording.
+- **Both ends compared.** Give it a recording from each server and it can prove which one ended the
+  connection, or that neither did. This normally works through NAT.
+- **Honest about doubt.** Every verdict is `PROVEN`, `LIKELY` or `UNPROVEN`.
+
+The [failure lab](tests/failure_lab.py) breaks real connections 19 ways and checks each verdict in CI.
+Read the [guide](docs/connection-failures.md) for what it can and cannot see.
+
+---
+
+# The Sennet platform
+
+This repository also contains Sennet's self-hosted observability platform. You do not need it for
+connection failures.
+
+[Current status](docs/implementation-status.md) · [Quickstart](docs/install.md) ·
+[Architecture](docs/platform-architecture-proposal.md) · [Validation](docs/audit-validation.md) ·
+[Brand](docs/brand/sennet-brand-guide.md)
 
 ![Sennet evidence aperture following a deterministic request across connected systems](docs/release-evidence/visual/hero-evidence-aperture-desktop.png)
 
@@ -189,6 +223,11 @@ The browser suite covers responsive layouts, reduced motion, keyboard operation,
 Local backend, SDK, SQLite evaluation, and the product interface are locally testable. The distributed evaluation deployment still requires environment-specific Compose execution, failure testing, restore drills, and sustained-load measurement. Production remains blocked on the gates in [implementation status](docs/implementation-status.md).
 
 Legacy data and keys are not automatically assigned to a new tenant. Keep old databases offline until ownership mapping and secret migration are explicit.
+
+## License
+
+[Apache License 2.0](LICENSE). The kernel probes in `agent/connection-probes` are GPL-2.0-only or
+BSD-2-Clause, at your choice, because Linux requires a GPL-compatible license for them.
 
 ---
 

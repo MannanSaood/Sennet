@@ -66,6 +66,9 @@ func configureIdentity(api *platform.API, store *platform.Store) {
 		if len(token) < 24 {
 			log.Fatal("development auth requires SENNET_DEVELOPMENT_SESSION_TOKEN with at least 24 characters")
 		}
+		if platform.IsStoredCredential(token) {
+			log.Fatal("SENNET_DEVELOPMENT_SESSION_TOKEN must not start with sk_, ses_, col_ or enr_: those are stored credentials")
+		}
 		workspace := env("SENNET_DEVELOPMENT_TENANT", "local")
 		if err := store.SeedDevelopmentHuman(context.Background(), workspace); err != nil {
 			log.Fatal("development identity bootstrap failed: ", err)

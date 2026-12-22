@@ -217,7 +217,8 @@ func (a *API) traceInvestigation(w http.ResponseWriter, r *http.Request) {
 		critical[tip.SpanID] = true
 		parent := ""
 		for _, e := range events {
-			if e.SpanID == tip.ParentID {
+			// Malformed traces can name each other as parents; visit each span once.
+			if e.SpanID != "" && e.SpanID == tip.ParentID && !critical[e.SpanID] {
 				tip = e
 				parent = e.SpanID
 				break

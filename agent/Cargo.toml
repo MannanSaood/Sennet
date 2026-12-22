@@ -1,13 +1,11 @@
 [package]
 name = "sennet-agent"
-version = "0.1.0"
+version = "0.3.0"
 edition = "2021"
-description = "Sennet network observability agent"
+description = "Find out who killed your connection"
+repository = "https://github.com/MannanSaood/Sennet"
 authors = ["Sennet Team"]
-
-[features]
-default = []
-embed_bpf = []
+license = "Apache-2.0"
 
 [dependencies]
 # Async runtime
@@ -78,3 +76,7 @@ tokio-test = "0.4"
 [[bin]]
 name = "sennet"
 path = "src/main.rs"
+
+[profile.release]
+lto = "thin"
+strip = true

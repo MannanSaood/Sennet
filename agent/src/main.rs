@@ -15,10 +15,13 @@ mod identity;
 mod init;
 mod interface;
 mod k8s;
+mod record;
+mod recording;
 mod status;
 mod trace;
 mod tui;
 mod upgrade;
+mod why;
 
 use anyhow::Result;
 use colored::Colorize;
@@ -50,6 +53,10 @@ async fn main() -> Result<()> {
                 println!("sennet v{}", upgrade::CURRENT_VERSION);
                 return Ok(());
             }
+            // Verdicts go to stdout and may be JSON, so keep logs out of them.
+            "why" => return why::run(&args[2..]),
+            "record" => return record::run(false, &args[2..]).await,
+            "watch" => return record::run(true, &args[2..]).await,
             // Commands below need tracing
             _ => {}
         }
@@ -251,53 +258,34 @@ fn init_tracing() {
 }
 
 fn print_help() {
-    println!("{}", "Sennet Agent - Network Observability".bold());
-    println!("High-performance network monitoring with eBPF");
+    println!("{}", "sennet - find out who killed your connection".bold());
     println!();
-    println!("{}", "USAGE:".yellow());
-    println!("    sennet [COMMAND]");
+    println!("{}", "CONNECTION FAILURES:".yellow());
+    for (name, about) in [
+        ("watch", "Explain failures as they happen (root)"),
+        ("record", "Record how connections end, for later (root)"),
+        ("why", "Explain the failures in a recording"),
+    ] {
+        println!("    {:<10} {about}", name.cyan());
+    }
     println!();
-    println!("{}", "COMMANDS:".yellow());
-    println!("    {}       Run the agent daemon", "(none)".cyan());
-    println!(
-        "    {}        Initialize configuration interactively",
-        "init".cyan()
-    );
-    println!(
-        "    {}      Display agent status and connection info",
-        "status".cyan()
-    );
-    println!(
-        "    {}         Live traffic monitoring dashboard",
-        "top".cyan()
-    );
-    println!("    {}       One-shot packet tracing", "trace".cyan());
-    println!(
-        "    {}       Active flows with PID attribution",
-        "flows".cyan()
-    );
-    println!(
-        "    {}    K8s pod connectivity diagnosis",
-        "diagnose".cyan()
-    );
-    println!("    {}     Check for and install updates", "upgrade".cyan());
-    println!("    {}     Print version information", "version".cyan());
-    println!("    {}        Show this help message", "help".cyan());
+    println!("{}", "PLATFORM AGENT (optional, needs a Sennet server):".yellow());
+    for (name, about) in [
+        ("start", "Run the agent in the foreground"),
+        ("init", "Create its configuration interactively"),
+        ("status", "Show agent status and server connection"),
+        ("top", "Live interface traffic"),
+        ("diagnose", "Check connectivity between two Kubernetes pods"),
+    ] {
+        println!("    {:<10} {about}", name.cyan());
+    }
     println!();
-    println!("{}", "EXAMPLES:".yellow());
-    println!("    sennet init              # Configure the agent");
-    println!("    sudo sennet              # Run as daemon");
-    println!("    sennet status            # Check agent status");
-    println!("    sennet top               # Monitor traffic live");
-    println!("    sennet trace --dst 10.0.0.5  # Trace drops to IP");
-    println!("    sennet flows --pid 1234  # Show flows for process");
+    println!("{}", "OTHER:".yellow());
+    println!("    {:<10} Install the latest release", "upgrade".cyan());
+    println!("    {:<10} Print the version", "version".cyan());
     println!();
-    println!("{}", "CONFIGURATION:".yellow());
-    println!("    Config file: /etc/sennet/config.yaml");
-    println!("    Or use environment variables:");
-    println!("      SENNET_API_KEY, SENNET_SERVER_URL");
-    println!();
-    println!("For more information, visit: https://github.com/MannanSaood/Sennet");
+    println!("Run 'sennet <command> --help' for the options of watch, record, why and diagnose.");
+    println!("{}", env!("CARGO_PKG_REPOSITORY"));
 }
 
 async fn shutdown_signal() {

@@ -48,7 +48,7 @@ export function HeroEvidenceAperture() {
   return <section className="opening opening--aperture" aria-labelledby="hero-title">
     <div className="opening__copy">
       <div className="opening__kicker"><span className="section-index">CONNECTED OBSERVABILITY / SELF-HOSTED</span><span>DEMO TRACE · {DEMO_TRACE_ID}</span></div>
-      <h1 id="hero-title"><span>Follow</span><span>the</span><em>evidence.</em></h1>
+      <h2 id="hero-title"><span>Follow</span><span>the</span><em>evidence.</em></h2>
       <div className="opening__statement">
         <span>01</span>
         <p>Sennet reconstructs what happened across infrastructure, agents, network traffic, and financial workflows—without pretending correlation is causality.</p>

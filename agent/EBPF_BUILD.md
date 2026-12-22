@@ -1,72 +1,35 @@
-# Sennet eBPF Build Instructions
+# Building the eBPF programs
 
-## Prerequisites (Ubuntu 22.04 / WSL2)
+You only need this when changing kernel code. The compiled objects are checked in, so
+`cargo build` works without any eBPF tools.
+
+## Connection probes (`sennet record`, `sennet watch`)
+
+Source: [connection-probes/connections.bpf.c](connection-probes/connections.bpf.c)
 
 ```bash
-# Install Rust (if not already installed)
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-
-# Add nightly toolchain (required for eBPF)
-rustup install nightly
-rustup component add rust-src --toolchain nightly
-
-# Install bpf-linker
-cargo install bpf-linker
-
-# Install build dependencies
-sudo apt update
-sudo apt install -y clang llvm libelf-dev linux-headers-$(uname -r)
+sudo apt install clang-18 llvm-18 libbpf-dev   # Ubuntu 24.04
+sh connection-probes/build.sh
 ```
 
-## Building the eBPF Program
+CI rebuilds both objects with the same Ubuntu 24.04 packages and fails if they differ.
+
+Then prove the change against real failures. This needs root, `nftables`, `iproute2` and
+Python 3.12 or newer, and works in WSL 2:
 
 ```bash
-cd /mnt/c/Users/DELL/Documents/Sennet/agent
+cargo build
+sudo python3 ../tests/failure_lab.py target/debug/sennet
+```
 
-# Build the eBPF program (must use nightly + bpfel target)
+## Interface counters (`sennet top`)
+
+Source: [sennet-ebpf/src/main.rs](sennet-ebpf/src/main.rs)
+
+```bash
+rustup toolchain install nightly --component rust-src
+cargo install bpf-linker
 cd sennet-ebpf
 cargo +nightly build --target bpfel-unknown-none -Z build-std=core --release
-
-# Build the userspace agent
-cd ..
-cargo build --release
+cp target/bpfel-unknown-none/release/sennet-ebpf ../ebpf/sennet_ebpf.bin
 ```
-
-## Running (requires root)
-
-```bash
-export SENNET_API_KEY="sk_00d846bdef445997241e33ebdea3ebdea"
-export SENNET_SERVER_URL="https://sennet.onrender.com"
-
-# Run with sudo (required for eBPF)
-sudo -E ./target/release/sennet
-```
-
-## Verify eBPF is Loaded
-
-```bash
-# Check TC filters
-tc filter show dev eth0 ingress
-tc filter show dev eth0 egress
-
-# Check BPF programs
-sudo bpftool prog list
-
-# Check BPF maps
-sudo bpftool map list
-```
-
-## Troubleshooting
-
-### "Operation not permitted"
-- Run with sudo
-- Check kernel version: `uname -r` (need 5.15+)
-
-### "BTF not found"
-- Install linux-headers: `sudo apt install linux-headers-$(uname -r)`
-- Check BTF: `ls /sys/kernel/btf/vmlinux`
-
-### WSL2 Specific
-WSL2 may not have full eBPF support. For best results:
-- Use a native Linux VM or machine
-- Or use the CI/CD pipeline which builds on GitHub runners

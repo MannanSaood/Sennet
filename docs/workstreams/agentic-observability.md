@@ -44,7 +44,7 @@ Run, session, workflow, task, agent, tool-call, handoff, trace, span, prompt, an
 
 `GET /api/agent-runs?run_id=...&from=...&to=...` is authenticated, workspace scoped, and limited to 10,000 scanned agent events. It returns ordered DAG nodes, links, missing-parent flags, deterministic critical path, loops, retries and retry storms, tool failures, exact token/cost waterfalls, queue wait, evaluation comparisons, infrastructure trace IDs, and partial status. Telemetry content is never interpreted by this API.
 
-The critical path is the parented chain ending latest. Links do not invent parentage or duration. More than five observations for one task is a retry storm. A task ID repeated in its ancestor chain is a loop. These are version-one compatibility decisions.
+The critical path is the parented chain ending latest. Links do not invent parentage or duration. A retry is a stated `agent.attempt` above 1, or a `retry` event without one; more than five attempts is a retry storm. Several steps sharing one task are not retries. A task ID repeated in its ancestor chain is a loop. These are version-one compatibility decisions.
 
 ## Fixture, tests, and compatibility
 

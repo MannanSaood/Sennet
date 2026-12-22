@@ -96,8 +96,13 @@ func (a *API) agentRun(w http.ResponseWriter, r *http.Request) {
 			children[e.ParentID] = append(children[e.ParentID], e.SpanID)
 		}
 		task := e.Attributes["agent.task.id"]
+		// Steps of a task share its id, so only a stated attempt or a retry event counts.
 		if task != "" {
-			attempts[task]++
+			attempt, err := strconv.Atoi(e.Attributes["agent.attempt"])
+			if err != nil && e.Attributes["agent.event.kind"] == "retry" {
+				attempt = max(attempts[task], 1) + 1
+			}
+			attempts[task] = max(attempts[task], attempt)
 		}
 		if e.Attributes["agent.event.kind"] == "tool" && e.Status == "error" {
 			tools[e.Attributes["gen_ai.tool.name"]]++
@@ -169,11 +174,13 @@ func (a *API) agentRun(w http.ResponseWriter, r *http.Request) {
 	}
 	// A repeated task on its own ancestry is a semantic loop.
 	for _, e := range filtered {
+		seen := map[string]bool{e.SpanID: true}
 		for p := e.ParentID; p != ""; {
 			pe, ok := byID[p]
-			if !ok {
+			if !ok || seen[p] { // malformed traces can contain parent cycles
 				break
 			}
+			seen[p] = true
 			if e.Attributes["agent.task.id"] != "" && pe.Attributes["agent.task.id"] == e.Attributes["agent.task.id"] {
 				findings = append(findings, AgentFinding{"loop", e.Attributes["agent.task.id"], 1})
 				break

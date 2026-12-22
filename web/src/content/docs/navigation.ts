@@ -1,6 +1,7 @@
 export type DocEntry={slug:string;title:string;section:string;description:string;video?:{poster:string;mp4:string;webm:string;captions:string;duration:string;chapters:{time:string;label:string}[];ready:boolean}}
 export const docsNavigation:DocEntry[]=[
  {slug:'introduction',title:'Sennet overview',section:'Start',description:'What Sennet observes and the boundaries it keeps.'},
+ {slug:'connection-failures',title:'Connection failures',section:'Start',description:'Find out who killed a TCP connection, and how sure Sennet is.'},
  {slug:'overview-video',title:'Two-minute overview',section:'Start',description:'A compact product tour with transcript and chapter metadata.',video:{poster:'/brand/sennet-og-lockup.svg',mp4:'/media/docs/sennet-two-minute-overview.mp4',webm:'/media/docs/sennet-two-minute-overview.webm',captions:'/media/docs/sennet-two-minute-overview.en.vtt',duration:'02:00',ready:false,chapters:[{time:'00:00',label:'One connected investigation'},{time:'00:34',label:'Follow a distributed trace'},{time:'01:08',label:'Agent and financial evidence'},{time:'01:40',label:'Build a dashboard'}]}},
  {slug:'quickstart',title:'Ingest the first signal',section:'Start',description:'Run locally and send real or explicit evaluation telemetry.'},
  {slug:'installation',title:'Installation',section:'Start',description:'Local and streaming evaluation paths.'},
