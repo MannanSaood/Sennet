@@ -4,6 +4,8 @@ on:
   push:
     tags:
       - 'v*'
+  pull_request: # build only; see the release job
+    paths: ['.github/workflows/release.yml', 'agent/Cargo.toml']
   workflow_dispatch:
     inputs:
       version:
@@ -113,52 +115,22 @@ jobs:
           targets: ${{ matrix.target }}
           
       - name: Install cross
-        run: cargo install cross --git https://github.com/cross-rs/cross
+        run: cargo install cross --locked --version 0.2.5
           
       - name: Build agent (Static Binary)
         run: |
-          set -e  # Exit immediately on any error
-          set -x  # Print commands for debugging
-          
-          # Define source path for eBPF artifact
-          SOURCE="agent/ebpf/sennet_ebpf.bin"
-          
-          # Verify the downloaded artifact exists
-          echo "=== Verifying eBPF artifact ==="
-          if [ ! -f "$SOURCE" ]; then
-            echo "ERROR: eBPF artifact not found at $SOURCE"
-            echo "Listing agent/sennet-ebpf/target/:"
-            ls -laR agent/ebpf/ || echo "eBPF dir does not exist"
-            exit 1
-          fi
-          ls -la "$SOURCE"
-          
-          # Copy to locations where build.rs will find it
-          echo "=== Copying eBPF binary ==="
-          cp "$SOURCE" agent/src/sennet_ebpf.bin
-          cp "$SOURCE" agent/sennet_ebpf.bin
-          
-          # Verify copies succeeded
-          ls -la agent/sennet_ebpf.bin
-          ls -la agent/src/sennet_ebpf.bin
-          
+          set -eu
           cd agent
-          
-          # Set env var for build.rs (relative to agent/ dir which becomes /project in cross)
-          export SENNET_EBPF_BINARY="sennet_ebpf.bin"
-          
-          cross build --release --target ${{ matrix.target }} --features embed_bpf
+          cross build --locked --release --target ${{ matrix.target }}
           mkdir -p ../dist
           cp target/${{ matrix.target }}/release/sennet ../dist/sennet-${{ matrix.name }}
-          
-      - name: Strip binary
+
+      - name: Run the static binary
+        if: matrix.name == 'linux-amd64'
         run: |
-          if [ "${{ matrix.target }}" = "x86_64-unknown-linux-musl" ]; then
-            strip dist/sennet-${{ matrix.name }} || true
-          else
-            aarch64-linux-gnu-strip dist/sennet-${{ matrix.name }} || true
-          fi
-          
+          dist/sennet-linux-amd64 version
+          dist/sennet-linux-amd64 why examples/why/client.jsonl --peer examples/why/server.jsonl
+
       - name: Upload agent artifact
         uses: actions/upload-artifact@v4
         with:
@@ -167,6 +139,7 @@ jobs:
 
   # Create release with all artifacts
   release:
+    if: github.event_name != 'pull_request'
     needs: [build-backend, build-agent]
     runs-on: ubuntu-latest
     permissions:
@@ -207,8 +180,8 @@ jobs:
             
             | File | Description |
             |------|-------------|
-            | `sennet-linux-amd64` | Agent for Linux x86_64 |
-            | `sennet-linux-arm64` | Agent for Linux ARM64 |
+            | `sennet-linux-amd64` | `sennet` for Linux x86_64 |
+            | `sennet-linux-arm64` | `sennet` for Linux ARM64 |
             | `sennet-server-linux-amd64` | Backend server for Linux x86_64 |
             | `sennet-server-linux-arm64` | Backend server for Linux ARM64 |
             
