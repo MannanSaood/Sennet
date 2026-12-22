@@ -1,5 +1,15 @@
 # Agent commands
 
+## Connection failures
+
+- `sennet watch`: explain failed TCP connections as they happen.
+- `sennet record`: record how connections end, for later.
+- `sennet why`: explain the failures in a recording; `--peer` compares both servers.
+
+See [Connection failures](/docs/connection-failures).
+
+## Platform agent
+
 - `sennet start`: foreground collector daemon (also the default with no command).
 - `sennet init`: configure a local agent interactively.
 - `sennet status`: inspect local state.

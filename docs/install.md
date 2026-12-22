@@ -1,5 +1,7 @@
 # Installation
 
+Looking for connection failures? That needs no server: see [Find out who killed your connection](connection-failures.md).
+
 ## Web access
 
 Configure the frontend Firebase project values and the backend Firebase Admin identity, start the gateway/query roles, then open the application and sign in with email, Google, or GitHub. The browser refreshes its Firebase login token automatically. Users do not create, copy, rotate, or manage Sennet API keys.
@@ -8,7 +10,7 @@ The frontend `VITE_FIREBASE_API_KEY` value is Firebase's public project configur
 
 ## Local evaluation
 
-The Compose stack uses `SENNET_AUTH_MODE=development` with a fixed test session supplied through `SENNET_DEVELOPMENT_SESSION_TOKEN`. This mode is rejected when `SENNET_ENV=production`. Set the same value as `SENNET_SESSION_TOKEN` when running `examples/send_fixture.py` or `tests/streaming_smoke.py`.
+The Compose stack uses `SENNET_AUTH_MODE=development` with a fixed test session supplied through `SENNET_DEVELOPMENT_SESSION_TOKEN`. This mode is rejected when `SENNET_ENV=production`. Set the same value as `SENNET_SESSION_TOKEN` when running `tests/streaming_smoke.py`. `examples/send_fixture.py` sends data, so it needs an ingestion key in `SENNET_API_KEY`.
 
 ## Collector limitation
 

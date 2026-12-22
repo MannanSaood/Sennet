@@ -1,7 +1,7 @@
 site_name: Sennet Documentation
 site_description: Network Observability with eBPF
 site_url: https://your-org.github.io/sennet/
-repo_url: https://github.com/your-org/sennet
+repo_url: https://github.com/MannanSaood/Sennet
 repo_name: your-org/sennet
 
 theme:
@@ -51,6 +51,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Connection failures: connection-failures.md
   - Getting Started:
     - Installation: install.md
     - Configuration: config_reference.md
@@ -62,6 +63,6 @@ nav:
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/your-org/sennet
+      link: https://github.com/MannanSaood/Sennet
 
 copyright: Copyright &copy; 2024 Sennet Team

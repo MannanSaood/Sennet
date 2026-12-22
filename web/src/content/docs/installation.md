@@ -17,6 +17,6 @@ Open http://localhost:5173 and sign in. The browser supplies its short-lived log
 
 Send OTLP/HTTP to port 8080 using `/v1/traces`, `/v1/logs`, or `/v1/metrics` with `Authorization: Bearer <login-id-token>`. JSON and protobuf payloads and gzip encoding are supported. Configure a persistent queue in your OpenTelemetry Collector.
 
-For explicit local evaluation data, set `SENNET_SESSION_TOKEN` to the Compose development login session and run `python examples/send_fixture.py` from the repository root. Production clients obtain short-lived tokens by signing in.
+For explicit local evaluation data, set `SENNET_API_KEY` to an ingestion key and run `python examples/send_fixture.py` from the repository root. Production clients obtain short-lived tokens by signing in.
 
 Use the streaming compose deployment for PostgreSQL metadata, Kafka ingestion and ClickHouse analytics. Its single replicas are for evaluation; production replication, TLS, backups and capacity tests must be configured separately.
