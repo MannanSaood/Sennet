@@ -142,7 +142,7 @@ func (a *API) serve(w http.ResponseWriter, r *http.Request) {
 	}
 	token := parts[1]
 	p, err := a.Store.Authenticate(r.Context(), token)
-	if err != nil && a.Resolve != nil && !strings.HasPrefix(token, "sk_") && !strings.HasPrefix(token, "ses_") && !strings.HasPrefix(token, "col_") && !strings.HasPrefix(token, "enr_") {
+	if err != nil && a.Resolve != nil && !IsStoredCredential(token) {
 		p, err = a.Resolve(r.Context(), token, r.Header.Get("X-Sennet-Workspace"))
 	}
 	if err != nil || p.OrganizationID == "" || p.WorkspaceID == "" {
@@ -555,4 +555,15 @@ func (a *API) resources(w http.ResponseWriter, r *http.Request, kind string) {
 	default:
 		problem(w, 405, "method not allowed")
 	}
+}
+
+// IsStoredCredential reports whether a token is one Sennet issued and keeps a hash of,
+// rather than a login token for an identity provider to check.
+func IsStoredCredential(token string) bool {
+	for _, prefix := range []string{"sk_", "ses_", "col_", "enr_"} {
+		if strings.HasPrefix(token, prefix) {
+			return true
+		}
+	}
+	return false
 }
