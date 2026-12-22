@@ -328,6 +328,14 @@ def main():
                 sys.exit("the recorder did not start")
             print(line.strip())
 
+        # People ask while the recorder is still running, seconds after a failure.
+        with socket.socket() as s:
+            s.connect_ex(("127.0.0.1", 9))
+        time.sleep(1)
+        live = subprocess.run([sennet, "why", recording, "--port", "9", "--json"], stdout=subprocess.PIPE)
+        if live.returncode or not json.loads(live.stdout):
+            sys.exit("FAIL a failure was not visible 1s later, while still recording")
+
         held, errors = [], {}
 
         def play(net, scenario):
