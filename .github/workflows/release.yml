@@ -68,8 +68,17 @@ jobs:
           components: rust-src
           
       - name: Install bpf-linker
-        run: cargo install bpf-linker
-        
+        env:
+          SHA256: 0e9b2b30f68898177f1cb6f0ecbfa909a82479473a49a0ef66529fd088e3e410
+        run: |
+          # The published binary contains its own LLVM; building it needs a newer one than Ubuntu has.
+          curl -fsSL -o /tmp/bpf-linker.tar.zst https://github.com/aya-rs/bpf-linker/releases/download/v0.13.0/bpf-linker-x86_64-unknown-linux-musl.tar.zst
+          echo "$SHA256  /tmp/bpf-linker.tar.zst" | sha256sum -c -
+          mkdir /tmp/bpf-linker
+          tar --zstd -xf /tmp/bpf-linker.tar.zst -C /tmp/bpf-linker
+          install -m 755 "$(find /tmp/bpf-linker -type f -name bpf-linker)" "$HOME/.cargo/bin/bpf-linker"
+          bpf-linker --version
+
       - name: Build eBPF program
         run: |
           cd agent/sennet-ebpf

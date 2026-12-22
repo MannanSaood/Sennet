@@ -73,6 +73,7 @@ services:
     environment:
       <<: *backend-env
       SENNET_ROLE: gateway
+      INIT_API_KEY: ${INIT_API_KEY:-} # optional ingestion key, for examples/send_fixture.py
       SENNET_ALLOWED_ORIGINS: http://localhost:8088
     ports: ['127.0.0.1:8080:8080']
     depends_on: {postgres: {condition: service_healthy}, kafka-init: {condition: service_completed_successfully}}
@@ -97,6 +98,7 @@ services:
     profiles: [all-in-one]
     environment:
       SENNET_ROLE: all
+      INIT_API_KEY: ${INIT_API_KEY:-}
       SENNET_BIND: 0.0.0.0
       SENNET_DATABASE_URL: /data/sennet-platform.db
       SENNET_OPERATOR_TOKEN: ${SENNET_OPERATOR_TOKEN:?Set a random operator metrics token}
