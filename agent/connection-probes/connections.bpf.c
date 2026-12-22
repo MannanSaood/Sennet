@@ -80,6 +80,7 @@ struct task_struct { unsigned int flags; int exit_code; } CORE;
 struct iphdr_raw { u8 vihl, tos; u16 len, id, frag; u8 ttl, proto; u16 sum; u32 saddr, daddr; };
 struct ip6hdr_raw { u32 vtc; u16 plen; u8 nexthdr, hops; u8 saddr[16], daddr[16]; };
 struct tcphdr_raw { u16 sport, dport; u32 seq, ack; u8 doff, flags; };
+#define TCP_RST 0x04
 
 #if defined(__TARGET_ARCH_x86)
 struct pt_regs {
@@ -174,6 +175,7 @@ struct {
 
 // Numbering differs between kernels; userspace fills this in before loading.
 volatile const u32 NETFILTER_DROP_REASON = 0;
+volatile const u32 NO_SOCKET_DROP_REASON = 0;
 
 static __always_inline void lost(void)
 {
@@ -451,6 +453,8 @@ static __always_inline void emit_packet(const struct sk_buff *skb, const struct 
 
 	if (!parse(skb, &p.flow, &p.seq, &tcp))
 		return;
+	if (kind == P_RESET_NO_SOCKET && tcp.flags & TCP_RST)
+		return; // the kernel never answers a reset
 	p.flow.kind = kind;
 	seen = bpf_map_lookup_elem(&RECENT, &p.flow);
 	if (seen && now - *seen < SEC_NS)
@@ -565,9 +569,13 @@ int on_drop(u64 *ctx)
 {
 	const struct sk_buff *skb = (const struct sk_buff *)ctx[0];
 
-	if (!NETFILTER_DROP_REASON || (u32)ctx[2] != NETFILTER_DROP_REASON)
-		return 0;
-	emit_packet(skb, BPF_CORE_READ(skb, sk), P_FIREWALL_DROP);
+	u32 reason = ctx[2];
+
+	if (NETFILTER_DROP_REASON && reason == NETFILTER_DROP_REASON)
+		emit_packet(skb, BPF_CORE_READ(skb, sk), P_FIREWALL_DROP);
+	// Older kernels, 6.8 among them, do not report resets sent without a socket.
+	else if (NO_SOCKET_DROP_REASON && reason == NO_SOCKET_DROP_REASON)
+		emit_packet(skb, 0, P_RESET_NO_SOCKET);
 	return 0;
 }
 

@@ -272,8 +272,10 @@ mod linux {
             unsafe { libc::setrlimit(libc::RLIMIT_MEMLOCK, &unlimited) };
 
             let reason = super::btf_enum_value(&btf, "SKB_DROP_REASON_NETFILTER_DROP");
+            let no_socket = super::btf_enum_value(&btf, "SKB_DROP_REASON_NO_SOCKET");
             let mut bpf = BpfLoader::new()
                 .set_global("NETFILTER_DROP_REASON", &reason.unwrap_or(0), true)
+                .set_global("NO_SOCKET_DROP_REASON", &no_socket.unwrap_or(0), true)
                 .load(PROBES)
                 .context("cannot load the connection probes")?;
 

@@ -11,7 +11,7 @@ curl -fsSL https://raw.githubusercontent.com/MannanSaood/Sennet/main/install.sh 
 ```
 
 Recording needs Linux 5.8 or newer with BTF, on x86-64 or ARM64, and root. Firewall drops need 5.17
-or newer. Reading recordings with `sennet why` works anywhere Sennet runs. No account is needed and
+or newer; before that, refused connections are also only `LIKELY`. Reading recordings with `sennet why` works anywhere Sennet runs. No account is needed and
 nothing leaves the machine.
 
 ## Use it
