@@ -14,5 +14,5 @@ assert len(page['events'])==20 and page['next_cursor']
 assert summary['services']>=4
 assert all('tenant' not in e for e in page['events'])
 finance=query('/api/finance/reconciliation')
-assert finance['transactions']
+assert finance['timelines']
 print('Ingestion/query contract: PASS (streaming verification requires Kafka/ClickHouse deployment)')
