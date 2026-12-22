@@ -47,4 +47,4 @@ curl -sSL https://raw.githubusercontent.com/your-org/sennet/main/install.sh | su
 
 ## License
 
-MIT License - See [LICENSE](https://github.com/your-org/sennet/blob/main/LICENSE) for details.
+Apache License 2.0 - See [LICENSE](https://github.com/MannanSaood/Sennet/blob/main/LICENSE) for details.

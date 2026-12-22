@@ -5,6 +5,7 @@ edition = "2021"
 description = "Find out who killed your connection"
 repository = "https://github.com/MannanSaood/Sennet"
 authors = ["Sennet Team"]
+license = "Apache-2.0"
 
 [dependencies]
 # Async runtime

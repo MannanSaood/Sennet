@@ -224,6 +224,11 @@ Local backend, SDK, SQLite evaluation, and the product interface are locally tes
 
 Legacy data and keys are not automatically assigned to a new tenant. Keep old databases offline until ownership mapping and secret migration are explicit.
 
+## License
+
+[Apache License 2.0](LICENSE). The kernel probes in `agent/connection-probes` are GPL-2.0-only or
+BSD-2-Clause, at your choice, because Linux requires a GPL-compatible license for them.
+
 ---
 
 <div align="center">
