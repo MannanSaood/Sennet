@@ -505,7 +505,7 @@ mod linux {
                     out.write(&Line::Connection(c))?;
                 }
             }
-            if mark {
+            if mark || out.written >= out.limit {
                 out.checkpoint(&recorder)?;
             }
             if stop {

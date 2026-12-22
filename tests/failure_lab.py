@@ -45,7 +45,8 @@ class Net:
             sh("ip", "netns", "add", ns)
             sh("ip", "-n", ns, "link", "set", "lo", "up")
         for ns, side in ((self.c, 1), (self.s, 2)):
-            sh("ip", "link", "add", "eth0", "netns", ns, "type", "veth", "peer", "name", f"p{side}", "netns", self.r)
+            # From inside ns: older kernels first create eth0 in the caller's namespace, which may have one.
+            sh("ip", "-n", ns, "link", "add", "eth0", "type", "veth", "peer", "name", f"p{side}", "netns", self.r)
             for where, dev, host in ((ns, "eth0", 2), (self.r, f"p{side}", 1)):
                 sh("ip", "-n", where, "addr", "add", f"10.{self.n}.{side}.{host}/24", "dev", dev)
                 sh("ip", "-n", where, "addr", "add", f"fd00:{self.n}:{side}::{host}/64", "dev", dev, "nodad")

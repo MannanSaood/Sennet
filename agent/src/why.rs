@@ -743,9 +743,21 @@ pub fn parse_duration(text: &str) -> Result<u64> {
     number.checked_mul(unit).with_context(|| format!("duration '{text}' is too long"))
 }
 
+/// Load recordings, each with the older half that `sennet record` rotated to `<path>.1`.
 pub fn load(paths: &[&str]) -> Result<Recording> {
-    let mut recording = Recording::default();
+    let mut files: Vec<String> = Vec::new();
     for path in paths {
+        let rotated = format!("{path}.1");
+        if std::path::Path::new(&rotated).exists() {
+            files.push(rotated);
+        }
+        files.push(path.to_string());
+    }
+    let mut seen = std::collections::HashSet::new();
+    files.retain(|f| seen.insert(f.clone()));
+
+    let mut recording = Recording::default();
+    for path in &files {
         let file = std::fs::File::open(path).with_context(|| format!("cannot open {path}"))?;
         recording
             .read(std::io::BufReader::new(file))
@@ -778,11 +790,7 @@ pub fn run(args: &[String]) -> Result<()> {
             a => paths.push(a),
         }
     }
-    let rotated = format!("{DEFAULT_RECORDING}.1");
     if paths.is_empty() {
-        if std::path::Path::new(&rotated).exists() {
-            paths.push(&rotated);
-        }
         paths.push(DEFAULT_RECORDING);
     }
     let recording = load(&paths)?;
@@ -1139,5 +1147,22 @@ mod tests {
         let client = read(include_str!("../../examples/why/client.jsonl"));
         let server = read(include_str!("../../examples/why/server.jsonl"));
         check(&client, Some(&server), IdleTimeoutOnPath, Likely);
+    }
+
+    #[test]
+    fn the_rotated_half_of_a_recording_is_read_once() {
+        let folder = tempfile::tempdir().unwrap();
+        let path = folder.path().join("r.jsonl").to_str().unwrap().to_string();
+        let rotated = format!("{path}.1");
+        let example = concat!(env!("CARGO_MANIFEST_DIR"), "/../examples/why/client.jsonl");
+        std::fs::copy(example, &rotated).unwrap();
+        // Just rotated: the new file has a header and nothing else yet.
+        let text = std::fs::read_to_string(example).unwrap();
+        std::fs::write(&path, format!("{}\n", text.lines().next().unwrap())).unwrap();
+
+        let expected = load(&[example]).unwrap().connections.len();
+        assert!(expected > 0);
+        assert_eq!(load(&[&path]).unwrap().connections.len(), expected);
+        assert_eq!(load(&[&rotated, &path]).unwrap().connections.len(), expected);
     }
 }

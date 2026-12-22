@@ -10,7 +10,7 @@ The frontend `VITE_FIREBASE_API_KEY` value is Firebase's public project configur
 
 ## Local evaluation
 
-The Compose stack uses `SENNET_AUTH_MODE=development` with a fixed test session supplied through `SENNET_DEVELOPMENT_SESSION_TOKEN`. This mode is rejected when `SENNET_ENV=production`. Set the same value as `SENNET_SESSION_TOKEN` when running `tests/streaming_smoke.py`. `examples/send_fixture.py` sends data, so it needs an ingestion key in `SENNET_API_KEY`.
+The Compose stack uses `SENNET_AUTH_MODE=development` with a fixed test session supplied through `SENNET_DEVELOPMENT_SESSION_TOKEN`. This mode is rejected when `SENNET_ENV=production`. Set the same value as `SENNET_SESSION_TOKEN` when running `tests/streaming_smoke.py`. `examples/send_fixture.py` sends data, so it needs an ingestion key in `SENNET_API_KEY`: set `INIT_API_KEY` to a random `sk_` value before starting the stack, and use the same value.
 
 ## Collector limitation
 

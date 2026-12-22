@@ -37,6 +37,9 @@ sudo sennet record -o server.jsonl     # on the other
 sennet why client.jsonl --peer server.jsonl
 ```
 
+A full recording (100 MB by default) continues in a new file and keeps the previous one as `.1`. Copy
+both; `sennet why` reads them together.
+
 Stop both recorders after the failure, not before: a server is only ruled out if its recording covers
 the whole connection. Keep both clocks synchronised (NTP); Sennet allows for two seconds of difference.
 
