@@ -111,3 +111,10 @@ Verification on 2026-09-10:
 - The fixed-window SQL quota is a correctness boundary, not a complete abuse policy. Review per-plan limits, NAT behavior, storage growth, and denial-of-service characteristics under load.
 - Review owner bootstrap/recovery, last-admin protection, session revocation UI, workload federation/mTLS, nonce-store capacity alerts, key rotation automation, PostgreSQL migration locking, and security-event observability before general availability.
 - Run a dedicated cryptographic/protocol review, database privilege review, infrastructure threat model, and external penetration test. Docker/PostgreSQL integration and sustained adversarial load remain release gates.
+
+## Update — 2026-12-23
+
+- This is the current identity contract. It replaced the short-lived login-only design, so `sk_` integration keys exist again for programs. The `sennet watch`, `record` and `why` commands use none of it.
+- A development login token may no longer start with `sk_`, `ses_`, `col_` or `enr_`.
+- Changing `INIT_API_KEY` does not revoke the previous key.
+- Open gap: nothing creates the first human owner of a new Firebase installation.

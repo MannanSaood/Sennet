@@ -1,5 +1,7 @@
 # Deployment, migration, and recovery
 
+This page is for operators of the [optional platform](platform.md). The `sennet` command needs none of it.
+
 The binary has four explicit roles. `SENNET_ROLE=gateway` serves authenticated HTTP/OTLP ingestion and appends to Kafka. `storage-consumer` reads Kafka, archives raw valid records when configured, writes ClickHouse, and only then commits offsets. `query-control` serves tenant-authorized query/control and dead-letter administration. `all` is the local evaluation role; without Kafka/ClickHouse it uses SQLite and is not a production telemetry path.
 
 ## Required configuration
@@ -20,17 +22,22 @@ The binary has four explicit roles. `SENNET_ROLE=gateway` serves authenticated H
 | `SENNET_ARCHIVE_DIR` | consumer | Optional idempotent local filesystem archive for testing/evaluation |
 | `SENNET_OPERATOR_TOKEN` | all | Bearer token for `/internal/metrics`; never expose it to browsers |
 | `SENNET_AUTH_MODE` | HTTP roles | `firebase` in production; `development` is allowed only outside production |
-| `FIREBASE_SERVICE_ACCOUNT_JSON` / `FIREBASE_SERVICE_ACCOUNT_PATH` | HTTP roles | Firebase Admin credentials used to verify login ID tokens; application-default credentials are also supported |
+| `FIREBASE_SERVICE_ACCOUNT_JSON` / `FIREBASE_SERVICE_ACCOUNT_PATH` | HTTP roles | Firebase Admin credentials used to verify login ID tokens; without either, people cannot sign in |
 | `SENNET_DEVELOPMENT_SESSION_TOKEN` / `SENNET_DEVELOPMENT_TENANT` | local evaluation | Fixed local login session and tenant for self-contained tests; forbidden when `SENNET_ENV=production` |
 | `SENNET_ALLOWED_ORIGINS` | HTTP roles | Exact browser origins; no wildcard |
+| `SENNET_TRUSTED_PROXIES` | HTTP roles | Load balancer IPs or CIDRs whose `X-Forwarded-For` is believed |
+| `INIT_API_KEY` / `SENNET_BOOTSTRAP_TENANT` | HTTP roles | Optional first integration key and its workspace |
+| `SENNET_DLQ_SCAN_LIMIT` | query-control | Dead-letter records scanned per request; default 10,000 |
 
 `SENNET_ENV=production` rejects SQLite, development login sessions, missing role dependencies, and automatic local ClickHouse schema creation. TLS termination is mandatory outside loopback. Secrets belong in a secret manager.
 
-## Login and tenant identity
+## Identity
 
-Sennet does not issue, list, rotate, or accept user-managed API keys. Users sign in through Firebase Authentication and send the resulting short-lived ID token as the bearer credential. The server verifies that token on every request. A `tenant_id` custom claim selects a shared tenant; otherwise the stable Firebase UID receives a personal tenant. The optional `role` claim may be `admin`, `reader`, or `ingest`; a personal login defaults to administrator of its own tenant.
+People sign in through Firebase; programs use `sk_` integration keys; enrolled collectors use short-lived signed credentials. See [identity](config_reference.md#identity) for how to issue and revoke them, including the missing first-member step for new Firebase installations.
 
-Gateway and query/control startup fails if Firebase verification cannot initialize. The `development` auth mode is solely for the local Compose/evaluation stack and is rejected in production. `X-Sennet-Signature` and `X-Sennet-Timestamp` are retired API-key-era headers and requests containing either are rejected.
+The server verifies every request and takes the role from its own membership records, not from Firebase claims or the payload. Invalid Firebase credentials stop startup; if none are set, the server starts but people cannot sign in. The `development` mode is refused in production.
+
+Requests may be signed. Collector credentials require version 2 signatures; integration keys may also use the older version 1. The [security control plane](https://github.com/MannanSaood/Sennet/blob/main/docs/workstreams/security-control-plane.md) defines both.
 
 ## Kafka contract
 
@@ -75,7 +82,7 @@ Gateway queue saturation returns 429 with `Retry-After: 1`; failed/ambiguous bro
 1. Provision PostgreSQL, source/dead-letter topics, and ClickHouse DDL before starting roles.
 2. Deploy query/control and validate tenant-scoped reads against a shadow ClickHouse table.
 3. Deploy the storage consumer with a new consumer group; verify archive objects, duplicate collapse, lag, and poison handling.
-4. Configure Firebase login verification on gateway/query roles, sign in, and send HTTP plus OTLP fixtures with the login ID token.
+4. Configure Firebase login verification on gateway/query roles, sign in, and send HTTP plus OTLP fixtures with an `ingest` integration key.
 5. Retry an intentionally ambiguous request with identical IDs and compare Kafka, archive, and ClickHouse counts.
 6. Switch ingestion, retain rollback routing, and keep the previous databases read-only until restore/replay drills pass.
 

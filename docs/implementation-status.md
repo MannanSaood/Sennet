@@ -62,3 +62,14 @@ The ordered workstream history is integrated on `codex/integration-release`. Org
 The agent packet `trace` command is classified as a deferred capability. Its removed event maps and non-Linux synthetic fallback were incompatible with the counter-only collector contract, so the active command now returns an explicit unsupported error.
 
 Current release classification: backend/SDK/local SQLite evaluation is locally ready; distributed evaluation deployment is blocked on Compose execution; production remains blocked. Measured local capacity and exact evidence are in `release-evidence/release-report.md`. No Datadog-scale or distributed throughput claim is made.
+
+## Update — 2026-12-23
+
+Sennet's focus is now [connection failures](connection-failures.md), which need no server. v0.3.0 was released under Apache-2.0. For the findings above:
+
+- **AGENT-05**: the connection probes use CO-RE and are tested on kernels 6.8, 6.18 and 7.0. The older layout-dependent probes remain off by default.
+- **QA-01** and release gate 1: CI runs, including the Compose streaming test, race tests and Linux agent tests.
+- **SEC-01, SEC-02**: organization membership exists, but there is no supported way to create the first member of a new Firebase installation.
+- **SEC-07**: old commits contain four plaintext keys from earlier versions. Treat them as public and revoke them wherever they were used.
+
+The platform is still not production-ready. Load, failover and restore remain unproven.

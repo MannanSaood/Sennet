@@ -1,9 +1,10 @@
 # API and event contracts
 
-All application endpoints require a short-lived bearer login token. Sennet does not issue user-managed API keys. Roles are `ingest`, `reader` or `admin`. A tenant is derived from verified login claims and overrides any supplied tenant field.
+All application endpoints require a bearer credential: a login token for people, or an `sk_` integration key for programs. Roles are `owner`, `admin`, `editor`, `viewer` (or `reader`) and `ingest`. The workspace comes from stored membership or the key, and overrides any supplied tenant field. Login tokens must also name it in `X-Sennet-Workspace`.
 
 | Endpoint | Function |
 |---|---|
+| GET/POST/DELETE /api/keys | Integration keys; owners and administrators only |
 | GET /api/session | Verified tenant, subject and role |
 | GET /api/agents | Tenant-scoped collector inventory |
 | GET /api/events | Bounded event search and cursor pagination |

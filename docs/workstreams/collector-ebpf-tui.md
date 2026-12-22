@@ -68,3 +68,7 @@ development environment.
 - The outbox sends at most 20 files or 10 seconds of work per pass.
 - Delivery is at least once; an ambiguous HTTP failure can produce duplicates.
 - Rejected records are quarantined locally and are not retried automatically.
+
+## Update — 2026-12-23
+
+This page describes the platform agent (`sennet start` and `sennet top`). `sennet watch` and `sennet record` use separate CO-RE probes that do record addresses, processes and kernel drop reasons, tested on kernels 6.8, 6.18 and 7.0. See [connection failures](../connection-failures.md). They do not send anything to the platform.

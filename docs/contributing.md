@@ -1,73 +1,74 @@
 # Contributing
 
-Thank you for your interest in contributing to Sennet!
+## Set up
 
-## Development Setup
+```sh
+git clone https://github.com/MannanSaood/Sennet.git
+cd Sennet
+```
 
-### Prerequisites
+| Part | You need |
+|---|---|
+| `agent/` | Stable Rust. Linux or WSL 2 to record |
+| `backend/` | Go 1.24 or newer |
+| `web/` | Node.js 22 or newer |
+| Kernel probes | clang 18, llvm 18 and libbpf headers, only when changing them |
 
-- Rust (stable + nightly)
-- Go 1.23+
-- Linux with kernel 5.15+ (for eBPF)
-- bpf-linker (`cargo install bpf-linker`)
+The compiled probes are checked in, so `cargo build` needs no eBPF tools.
 
-### Clone and Build
+## Test
 
-```bash
-git clone https://github.com/your-org/sennet.git
-cd sennet
+Run the checks for the part you changed. CI runs them all.
 
-# Build backend
-cd backend && go build . && cd ..
+```sh
+cd agent && cargo test --locked && cargo clippy --locked --all-targets
+cd backend && go test ./... && go vet ./...
+cd web && npm ci && npm run lint && npm run build && npm run test:browser
+cd sdk/python && python -m unittest -v
+```
 
-# Build agent (eBPF requires Linux)
+### The failure lab
+
+Any change to recording or verdicts must pass the lab. It breaks real connections and checks each
+verdict. It needs Linux, root, `nftables`, `iproute2` and Python 3.12 or newer:
+
+```sh
 cd agent && cargo build && cd ..
+sudo python3 tests/failure_lab.py agent/target/debug/sennet
 ```
 
-## Project Structure
+A new cause needs a new lab case. A verdict may be uncertain, but never wrong.
 
-```
-sennet/
-├── agent/           # Rust agent with eBPF
-│   ├── src/         # Userspace code
-│   └── sennet-ebpf/ # eBPF program
-├── backend/         # Go control plane
-├── proto/           # Protobuf definitions
-├── gen/             # Generated code
-├── dashboards/      # Grafana dashboards
-├── docs/            # Documentation
-└── tests/           # Test suite
+### Kernel probes
+
+After editing `agent/connection-probes`, rebuild the objects and commit them. CI fails if they differ:
+
+```sh
+sudo apt install clang-18 llvm-18 libbpf-dev
+sh agent/connection-probes/build.sh
 ```
 
-## Running Tests
+See [`agent/EBPF_BUILD.md`](https://github.com/MannanSaood/Sennet/blob/main/agent/EBPF_BUILD.md) for details.
 
-```bash
-# All tests
-./tests/run_tests.ps1 -All
+### These docs
 
-# Specific phase
-./tests/run_tests.ps1 -Phase 1.1
-
-# Go tests
-cd backend && go test ./...
-
-# Rust tests
-cd agent && cargo test
+```sh
+pip install mkdocs-material mkdocs-minify-plugin
+mkdocs serve
 ```
 
-## Pull Request Process
+`docs/connection-failures.md` also appears in the web app. Keep
+`web/src/content/docs/connection-failures.md` identical.
 
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Run tests
-5. Submit a pull request
+## Send a pull request
 
-## Code Style
+1. Work on a branch.
+2. Add a test that fails without your change.
+3. Say what you ran, and what you could not test.
 
-- **Rust**: `cargo fmt` and `cargo clippy`
-- **Go**: `gofmt` and `go vet`
+Never commit credentials, recordings from real servers or local databases.
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the Apache License 2.0.
+Contributions are licensed under the Apache License 2.0. The kernel probes in `agent/connection-probes`
+are GPL-2.0-only or BSD-2-Clause.

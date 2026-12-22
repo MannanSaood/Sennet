@@ -21,3 +21,7 @@
 - [ ] Deployment resource/cost measurement.
 
 Production release is **NO-GO**. Local backend/SDK evaluation is **GO**. Distributed evaluation deployment remains **NO-GO pending Compose evidence**.
+
+## Update — 2026-12-23
+
+Now covered by CI: Go race tests, the Compose streaming smoke test, and loading the connection probes as root on x86-64 Linux. ARM64 is compiled but not run. The other open items remain open.

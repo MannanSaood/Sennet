@@ -30,3 +30,7 @@ The two-minute overview page and reusable video component are ready. Final foota
 ## Verification evidence
 
 Screenshots and browser evidence are stored under `docs/release-evidence/visual/`. Final lint, build, browser, responsive, reduced-motion, keyboard, console, overflow, route restoration, and asset results are recorded there after execution.
+
+## Update — 2026-12-23
+
+The home page now opens with a connection-failure verdict. The request narrative described here follows it.

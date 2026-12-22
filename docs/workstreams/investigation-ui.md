@@ -42,3 +42,7 @@ Largest final production chunks (uncompressed) are charts 368,421 B, Markdown co
 - Notification status now exposes tenant-filtered pending and provider-acknowledged outbox counts. `provider_configured: false` remains explicit because no dispatcher is installed; the UI never equates durable enqueue with delivery.
 
 All new contracts remain intentionally bounded. Reaching a topology or trace scan cap produces explicit partial metadata; it never implies that omitted telemetry does not exist.
+
+## Update — 2026-12-23
+
+The workspace does not show connection failures yet; those are only in the `sennet` command.

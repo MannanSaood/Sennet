@@ -1,6 +1,6 @@
 # Sennet target architecture and delivery plan
 
-Status: proposed design, not deployed functionality. Companion: `engineering-audit-2026-09.md`.
+Status: proposed design from September 2026, not deployed functionality. Sennet now focuses on [connection failures](connection-failures.md); see [how it works](architecture.md) for what exists today. Companion: `engineering-audit-2026-09.md`.
 
 ## Product direction
 
@@ -35,7 +35,7 @@ flowchart LR
 - **Processors:** independent consumer groups for storage, derived metrics, topology, alerting and evaluation. Partition trace-affine operations by trace ID within tenant; financial ordering by tenant/source/account/entity as required. Do not assume global order. Version transforms and allow bounded replay without duplicating alerts or billing.
 - **Storage:** ClickHouse for time-indexed traces/logs/events/flows and benchmarked metric workloads; object storage for compressed raw archives and recovery. Use PostgreSQL for organizations, roles, enrollment, dashboards, alert rules, integration metadata and migrations. Evaluate a dedicated metrics engine only if measured workload requirements warrant its additional complexity.
 - **Query:** authorize before planning; mandatory tenant and time bounds, parameterized predicates, row/byte/concurrency budgets, timeout/cancel, cursor pagination, server aggregation/downsampling and partial-result metadata. Separate interactive queries from exports and replay. Cache keys include tenant, permissions, query, time range and schema version.
-- **Control:** short-lived login/workload identity (Firebase/OIDC ID tokens now; mTLS/certificate enrollment remains a future workload option), rotation/revocation, organization/workspace roles, secret-manager references and auditable policy changes. Do not expose user-managed API keys or a shared admin key.
+- **Control:** short-lived login/workload identity (Firebase/OIDC ID tokens now; mTLS/certificate enrollment remains a future workload option), rotation/revocation, organization/workspace roles, secret-manager references and auditable policy changes. Avoid shared administrator keys. (The current server does issue scoped `sk_` integration keys; see [identity](config_reference.md#identity).)
 - **Availability:** regional cells with bounded tenants per cell; replicas across failure domains, independent ingestion/query scaling, tenant migration tooling and explicit residency. Start one region; add regions after proving replay and restore. Avoid a single shared database/log serving every region.
 
 SigNoz documents OTel collection into ClickHouse and a separate query/UI architecture. OTel documents distinct scaling needs by signal and queue/retry/persistent-storage patterns. These support this direction; they do not prove Sennet's performance. See [SigNoz architecture](https://signoz.io/docs/architecture/), [OTel scaling](https://opentelemetry.io/docs/collector/scaling/) and [OTel resiliency](https://opentelemetry.io/docs/collector/resiliency/).
