@@ -11,4 +11,4 @@ Backend evaluation fixtures remain separate:
 
 Neither fixture establishes production throughput, financial correctness, or regulatory compliance.
 
-For development-session ingestion, set `SENNET_WORKSPACE` to the same explicit workspace used by the backend. Production integration credentials already carry their workspace scope and should not rely on this header.
+`examples/send_fixture.py` reads `SENNET_API_KEY` (an `sk_` key, or the development login token) and `SENNET_URL`. With a login token, also set `SENNET_WORKSPACE` to the workspace name, normally `local`. An `sk_` key already carries its workspace.

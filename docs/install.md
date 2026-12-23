@@ -1,19 +1,39 @@
 # Installation
 
-Looking for connection failures? That needs no server: see [Find out who killed your connection](connection-failures.md).
+## The `sennet` command
 
-## Web access
+```sh
+curl -fsSL https://raw.githubusercontent.com/MannanSaood/Sennet/main/install.sh | sudo sh
+```
 
-Configure the frontend Firebase project values and the backend Firebase Admin identity, start the gateway/query roles, then open the application and sign in with email, Google, or GitHub. The browser refreshes its Firebase login token automatically. Users do not create, copy, rotate, or manage Sennet API keys.
+This installs one program at `/usr/local/bin/sennet`. There is no account, API key or server to set up.
 
-The frontend `VITE_FIREBASE_API_KEY` value is Firebase's public project configuration identifier; it is not a Sennet access credential. Never expose the Firebase Admin service account or `SENNET_OPERATOR_TOKEN` to the browser.
+| Requirement | Detail |
+|---|---|
+| System | Linux 5.8 or newer with BTF, x86-64 or ARM64 |
+| Permission | Root to install and record |
+| Firewall drops | Linux 5.17 or newer |
+| `--service` | systemd |
 
-## Local evaluation
+Pass options after `sh -s --`:
 
-The Compose stack uses `SENNET_AUTH_MODE=development` with a fixed test session supplied through `SENNET_DEVELOPMENT_SESSION_TOKEN`. This mode is rejected when `SENNET_ENV=production`. Set the same value as `SENNET_SESSION_TOKEN` when running `tests/streaming_smoke.py`. `examples/send_fixture.py` sends data, so it needs an ingestion key in `SENNET_API_KEY`: set `INIT_API_KEY` to a random `sk_` value before starting the stack, and use the same value.
+| Option | Effect |
+|---|---|
+| `--service` | Also record connection failures continuously |
+| `--version X.Y.Z` | Install a specific release |
+| `--binary PATH` | Install a local build instead of downloading |
+| `--uninstall` | Remove the command and service; recordings stay in `/var/lib/sennet` |
 
-## Collector limitation
+For example, to keep recording in the background and look back later:
 
-The existing Rust agent still uses its historical key-shaped enrollment configuration and is not compatible with the login-only gateway. A browser/device enrollment and renewable workload-session flow must replace it before agent deployment. This workstream deliberately does not claim that migration is complete.
+```sh
+curl -fsSL https://raw.githubusercontent.com/MannanSaood/Sennet/main/install.sh | sudo sh -s -- --service
+sudo sennet why --since 1h
+```
 
-See [DEPLOY.md](DEPLOY.md) for Docker, Kubernetes, role, datastore, and recovery instructions.
+Next: [find out who killed your connection](connection-failures.md).
+
+## The optional platform
+
+The server and web workspace are installed separately. See [the platform](platform.md) to try them and
+[deployment](DEPLOY.md) to run them.

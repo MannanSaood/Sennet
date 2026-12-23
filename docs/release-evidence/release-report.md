@@ -54,3 +54,7 @@ Gateway process crash against a real broker, broker outage, ClickHouse outage, r
 ## Next highest-value milestone
 
 Run the exact Compose stack on a stable Linux Docker host, add automated fault injection around Kafka and ClickHouse, and capture stage-separated counters plus resource telemetry throughout recovery. This closes the largest evidence gap shared by durability, capacity, and evaluation-deployment readiness.
+
+## Update — 2026-12-23
+
+This report describes 2026-09-14. The Compose streaming test now passes in CI, so that blocker for an evaluation deployment is closed. Linux probe loading is tested on x86-64 for the connection recorder. The production decision is unchanged: **not production ready**.

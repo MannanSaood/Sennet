@@ -17,6 +17,6 @@ kubectl -n sennet create secret generic sennet-data-plane \
 
 Set the immutable image digest in `kustomization.yaml`, apply the ClickHouse cluster DDL and Kafka production topic configuration first, then run `kubectl apply -k deploy/kubernetes`. Keep the `all-in-one` deployment at zero replicas in a distributed installation. It exists only as an opt-in local evaluation role; create `sennet-local-evaluation` and scale it to one only in a disposable cluster.
 
-Gateway/query requests carry short-lived Firebase login ID tokens. There are no Sennet API keys. Do not place the operator token or Firebase service-account material in browsers. Use a secrets operator or encrypted secret workflow instead of checking rendered Secret objects into source control.
+People send short-lived Firebase login ID tokens; programs send `sk_` integration keys. Do not place the operator token or Firebase service-account material in browsers. Use a secrets operator or encrypted secret workflow instead of checking rendered Secret objects into source control.
 
 Scale gateway and query/control only after measuring their saturation and dependency behavior. A storage-consumer replica count above the partition count is idle capacity; changing its consumer group starts an independent read. Verify lag, duplicate collapse, poison handling, archive durability, graceful termination, and dependency failure behavior before promotion.

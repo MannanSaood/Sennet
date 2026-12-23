@@ -64,3 +64,7 @@ Local evidence on 2026-09-08:
 ## Migration notes
 
 Existing all-in-one streaming deployments must split credentials and ports by role, pre-create the dead-letter topic, deploy ClickHouse DDL, and keep the existing `sennet-storage-v1` group only when continuing its offsets is intentional. Run a new group for shadow validation. Follow the explicit ownership migration in `security-control-plane.md`; unmapped legacy records are quarantined instead of assigned globally. `INIT_API_KEY` is bootstrap-only, while normal clients use the credential class appropriate to humans, integrations, collectors, or workloads. Gateway clients keep their HTTP/OTLP endpoints and immutable IDs across 429/503 retries. Operators must protect the metrics token separately from application identities.
+
+## Update — 2026-12-23
+
+The Compose streaming test now runs in CI on every change. The Rust agent still uses an `sk_` integration key, not collector enrollment.

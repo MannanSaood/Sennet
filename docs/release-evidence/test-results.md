@@ -24,3 +24,7 @@
 | `git diff --check` | PASS; line-ending conversion warnings only |
 
 The browser, formatting, race, Compose, and Linux rows are release failures or untested gates, not passes.
+
+## Update — 2026-12-23
+
+These are the results of 2026-09-14 and are not edited. Race, Compose and x86-64 Linux checks have since run and passed in CI; see the repository's **Verify** workflow for current results.

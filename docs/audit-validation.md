@@ -29,3 +29,13 @@ The original audit is historical. See [implementation-status.md](implementation-
 The integration run supersedes stale counts above. Backend tests passed before the final development-auth reconciliation and were rerun on the final tree. Python SDK: 6 passed. Agent: 45 passed, 1 explicitly ignored; clippy completed with warnings. npm dependency audit initially found 45 vulnerable dependency nodes (2 critical) and, after non-forced lockfile remediation, reports 0. The latest browser run produced 6 passed, 3 failed, 1 skipped; failures are not recorded as passes. The production web build passed and its largest uncompressed chunk was 368.42 kB. Docker/Compose was not executed because Docker Desktop exposed no engine pipe. WSL Linux race execution was unavailable because no Linux distribution is installed; Windows race was unavailable because `gcc` is absent.
 
 The release harness passed with 12,000 accepted/durable/stored, 1 rejected, 600 duplicate attempts, 0 duplicate rows, and 0 lost. Local SQLite sustained ingestion was 1,318.43 events/s; batch p95/p99 was 437.312/859.676 ms and eight-query p95/p99 was 4,363.13/6,894.004 ms. This is local evaluation evidence only. See [release-evidence/release-report.md](release-evidence/release-report.md) for environment, limitations, reliability disposition, and release decision.
+
+## Update — 2026-12-23
+
+Results above are kept as recorded. Since then:
+
+- The Compose streaming stack starts, ingests and answers queries in CI on every change.
+- CI runs backend race tests, the agent's Linux tests and an ARM64 compile check.
+- `sennet watch`, `record` and `why` were added. The failure lab checks 19 real failures as root, on kernels 6.8, 6.18 and 7.0.
+
+Still not executed: ARM64 hardware, kernels older than 6.8, real cloud load balancers, multi-replica failover, sustained load and backup restore at scale.

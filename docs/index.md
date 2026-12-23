@@ -1,50 +1,24 @@
-# Sennet
+# Find out who killed your connection
 
-**Network Observability with eBPF**
+`connection reset by peer` says what happened, not who did it. Sennet records how TCP connections end,
+inside the Linux kernel, and tells you the cause, the evidence and the fix. If it cannot prove it, it
+says so.
 
-Sennet is a lightweight network monitoring agent that uses eBPF for high-performance packet analysis. Deploy agents across your infrastructure and monitor traffic in real-time through beautiful Grafana dashboards.
-
-## Features
-
-- 🚀 **eBPF-powered** - Kernel-level packet inspection with minimal overhead
-- 📊 **Real-time metrics** - Packets/sec, bytes, drop rates, anomalies
-- 🔄 **Self-updating** - Agents automatically upgrade when new versions are released  
-- 🛡️ **Secure** - API key authentication, TLS communication
-- 📈 **Grafana integration** - Pre-built dashboards for visualization
-
-## Quick Start
-
-```bash
-curl -sSL https://raw.githubusercontent.com/your-org/sennet/main/install.sh | sudo bash
+```sh
+curl -fsSL https://raw.githubusercontent.com/MannanSaood/Sennet/main/install.sh | sudo sh
+sudo sennet watch
 ```
 
-## Requirements
+No account, no API key and no server. Nothing leaves the machine.
 
-- Linux kernel 5.15+
-- x86_64 or ARM64 architecture
-- Root privileges (for eBPF)
+You need Linux 5.8 or newer with BTF, on x86-64 or ARM64, and root to record.
 
-## Documentation
+## Where to go next
 
-- [Installation Guide](install.md) - Detailed setup instructions
-- [Configuration Reference](config_reference.md) - All configuration options
-- [Deployment Guide](DEPLOY.md) - Backend deployment
+- [Connection failures](connection-failures.md): use it, read a verdict, know its limits
+- [Installation](install.md): the background service, specific versions, removal
+- [How it works](architecture.md): from the kernel to a verdict
+- [Contributing](contributing.md): build it and run the failure lab
 
-## Architecture
-
-```
-┌─────────────────┐     Heartbeat     ┌─────────────────┐
-│   Sennet Agent  │ ───────────────▶  │  Control Plane  │
-│   (eBPF + Rust) │                   │  (Go + SQLite)  │
-└────────┬────────┘                   └────────┬────────┘
-         │                                     │
-         │ /metrics                            │ /metrics
-         ▼                                     ▼
-┌─────────────────────────────────────────────────────────┐
-│                    Grafana Dashboard                     │
-└─────────────────────────────────────────────────────────┘
-```
-
-## License
-
-Apache License 2.0 - See [LICENSE](https://github.com/MannanSaood/Sennet/blob/main/LICENSE) for details.
+Sennet also has an [optional self-hosted platform](platform.md) for traces, logs and metrics. You do not
+need it for connection failures.

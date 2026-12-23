@@ -2,7 +2,7 @@
 
 Investigate traces, logs, metrics, network flows, multi-agent runs and financial events from one tenant-scoped workspace.
 
-The current application provides real ingestion and querying, time/search controls, trace waterfalls, dependencies derived from observed relationships, saved views and access-key management. All empty, error and partial states remain visible. There is no automatic sample-data fallback.
+The current application provides real ingestion and querying, time/search controls, trace waterfalls, dependencies derived from observed relationships, saved views and monitors. All empty, error and partial states remain visible. There is no automatic sample-data fallback.
 
 Start with the [quickstart](/docs/quickstart), then [API contracts](/docs/api) and [architecture](/docs/architecture).
 

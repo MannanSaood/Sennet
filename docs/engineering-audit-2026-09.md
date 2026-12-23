@@ -1,4 +1,4 @@
-> Historical baseline audit. See [implementation-status.md](implementation-status.md) for the subsequent rebuild and current disposition of every finding.
+> Historical baseline audit. See [implementation-status.md](implementation-status.md) for the subsequent rebuild and current disposition of every finding. Statements below describe the code on 2026-09-08, not today.
 
 # Sennet engineering audit — 2026-09-08
 

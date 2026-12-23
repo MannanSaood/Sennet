@@ -1,62 +1,44 @@
-# Architecture
+# How it works
 
-This document describes the internal architecture of Sennet.
+## Connection failures
 
-## Components
-
-### Agent (Rust + eBPF)
-
-```
-┌─────────────────────────────────────────────────────────┐
-│                      Sennet Agent                        │
-├──────────────────┬──────────────────┬───────────────────┤
-│   Config Loader  │  Identity Mgr    │   Heartbeat Loop  │
-├──────────────────┴──────────────────┴───────────────────┤
-│                    eBPF Manager                          │
-├──────────────────┬──────────────────┬───────────────────┤
-│   TC Ingress     │   TC Egress      │   RingBuf Events  │
-└──────────────────┴──────────────────┴───────────────────┘
-                           │
-                           ▼
-              ┌─────────────────────────┐
-              │      Linux Kernel       │
-              │    (TC Hook Points)     │
-              └─────────────────────────┘
+```text
+ Linux kernel                     sennet record / watch          sennet why
+┌──────────────────────────┐     ┌──────────────────────┐     ┌────────────────────────┐
+│ probes on TCP state,     │     │ adds host, process   │     │ finds failures, matches│
+│ resets, retransmits,     │ ──▶ │ and time; writes one │ ──▶ │ the other server's     │
+│ refusals and drops       │     │ JSON line per event  │     │ recording, gives a     │
+│ + short history per      │     │ to a rotating file   │     │ verdict and next step  │
+│   connection             │     └──────────────────────┘     └────────────────────────┘
+└──────────────────────────┘
 ```
 
-### Control Plane (Go)
+1. **Probes** in [`agent/connection-probes`](https://github.com/MannanSaood/Sennet/blob/main/agent/connection-probes/connections.bpf.c) keep a short
+   history of each connection in the kernel, so the evidence exists before anything breaks. They use
+   CO-RE, so one build adapts to each kernel's own layout.
+2. **The recorder** ([`record.rs`](https://github.com/MannanSaood/Sennet/blob/main/agent/src/record.rs)) writes how connections end to a file only
+   root can read. A full file (100 MB by default) becomes `.1` and a new one starts.
+3. **The analysis** ([`why.rs`](https://github.com/MannanSaood/Sennet/blob/main/agent/src/why.rs)) runs on the file alone, on any machine. With
+   `--peer`, it matches both ends by TCP sequence numbers, which normally survive NAT.
 
+Every verdict is `PROVEN`, `LIKELY` or `UNPROVEN`. Packet contents are never recorded, and nothing is
+sent over the network.
+
+## The optional platform
+
+```text
+OTLP, events, sennet start ──▶ gateway ──▶ Kafka ──▶ storage consumer ──▶ ClickHouse
+                                  │                                            │
+                              PostgreSQL ◀──────── query-control ◀─────────────┘
+                       (identity and settings)           ▲
+                                                   web workspace
 ```
-┌─────────────────────────────────────────────────────────┐
-│                   Control Plane                          │
-├──────────────────┬──────────────────┬───────────────────┤
-│   ConnectRPC     │   Auth Middleware │    Metrics       │
-├──────────────────┴──────────────────┴───────────────────┤
-│                    SQLite Database                       │
-└─────────────────────────────────────────────────────────┘
-```
 
-## Data Flow
+- The **gateway** authenticates each request, sets the workspace itself and confirms receipt only after
+  Kafka does.
+- The **storage consumer** commits its position only after ClickHouse has the data. Retried events keep
+  their IDs, so duplicates collapse.
+- **Query-control** serves the workspace, always limited to one workspace and a time range.
+- For local use, one process runs every role with SQLite and no Kafka or ClickHouse.
 
-1. **eBPF Programs** capture packets at TC hooks
-2. **PerCpuArray** maps store packet counters
-3. **RingBuf** sends events (anomalies, large packets)
-4. **Agent** reads maps every 10s and sends to control plane
-5. **Control Plane** stores in SQLite and exposes `/metrics`
-6. **Prometheus** scrapes `/metrics`
-7. **Grafana** visualizes the data
-
-## eBPF Maps
-
-| Map | Type | Purpose |
-|-----|------|---------|
-| `COUNTERS` | `PerCpuArray<PacketCounters>` | RX/TX packet/byte counts |
-| `EVENTS` | `RingBuf` | Anomaly events, large packets |
-
-## API Endpoints
-
-| Endpoint | Method | Auth | Description |
-|----------|--------|------|-------------|
-| `/health` | GET | No | Health check |
-| `/metrics` | GET | No | Prometheus metrics |
-| `/sentinel.v1.SentinelService/Heartbeat` | POST | Yes | Agent heartbeat |
+See [the platform](platform.md), [configuration](config_reference.md) and [deployment](DEPLOY.md).

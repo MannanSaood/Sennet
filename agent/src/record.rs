@@ -510,6 +510,8 @@ mod linux {
             if mark || out.written >= out.limit {
                 out.checkpoint(&recorder)?;
             }
+            // Someone may run `sennet why` right after a failure.
+            out.file.flush().with_context(|| format!("cannot write {}", out.path))?;
             if stop {
                 eprintln!("Saved {}. Next: sennet why {}", out.path, out.path);
                 return Ok(());

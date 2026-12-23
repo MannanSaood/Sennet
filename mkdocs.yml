@@ -1,8 +1,8 @@
-site_name: Sennet Documentation
-site_description: Network Observability with eBPF
-site_url: https://your-org.github.io/sennet/
+site_name: Sennet
+site_description: Find out who killed your TCP connection
+site_url: https://mannansaood.github.io/Sennet/
 repo_url: https://github.com/MannanSaood/Sennet
-repo_name: your-org/sennet
+repo_name: MannanSaood/Sennet
 
 theme:
   name: material
@@ -49,20 +49,31 @@ markdown_extensions:
   - toc:
       permalink: true
 
+# Internal engineering records stay in the repository but off the site.
+exclude_docs: |
+  /workstreams/
+  /brand/
+  /release-evidence/
+  /audit-validation.md
+  /deterministic-demo-fixtures.md
+  /engineering-audit-2026-09.md
+  /implementation-status.md
+  /platform-architecture-proposal.md
+
 nav:
   - Home: index.md
+  - Installation: install.md
   - Connection failures: connection-failures.md
-  - Getting Started:
-    - Installation: install.md
+  - How it works: architecture.md
+  - Optional platform:
+    - Overview: platform.md
     - Configuration: config_reference.md
-  - Deployment: DEPLOY.md
-  - Development:
-    - Architecture: architecture.md
-    - Contributing: contributing.md
+    - Deployment: DEPLOY.md
+  - Contributing: contributing.md
 
 extra:
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/MannanSaood/Sennet
 
-copyright: Copyright &copy; 2024 Sennet Team
+copyright: Copyright &copy; 2026 Sennet contributors
