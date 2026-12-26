@@ -1,27 +1,18 @@
-import React from 'react'
-import ReactDOM from 'react-dom/client'
+import { StrictMode } from 'react'
+import { createRoot, hydrateRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { ThemeProvider } from '@/context/ThemeContext'
-import { AuthProvider } from '@/context/AuthContext'
 import App from './App'
+import '@fontsource-variable/overpass'
+import '@fontsource-variable/overpass-mono'
 import '@/index.css'
 import '@/overhaul.css'
-import { Toaster } from '@/components/ui/Toast'
+import '@/platform-demo.css'
+import '@/site.css'
+import 'highlight.js/styles/github-dark.css'
 
-const queryClient = new QueryClient()
+const root = document.getElementById('root')!
+const app = <StrictMode><BrowserRouter><App /></BrowserRouter></StrictMode>
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <ThemeProvider defaultTheme="dark" storageKey="sennet-theme">
-      <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <AuthProvider>
-            <App />
-            <Toaster />
-          </AuthProvider>
-        </BrowserRouter>
-      </QueryClientProvider>
-    </ThemeProvider>
-  </React.StrictMode>,
-)
+// Public pages arrive as HTML; the workspace and the dev server start empty.
+if (root.hasChildNodes()) hydrateRoot(root, app)
+else createRoot(root).render(app)

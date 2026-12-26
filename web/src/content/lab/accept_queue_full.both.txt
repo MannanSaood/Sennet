@@ -1,0 +1,5 @@
+2026-12-26 13:33:49  python3  10.10.1.2:60354 -> 10.10.2.2:8080
+  [PROVEN] The service at 10.10.2.2:8080 was not accepting connections fast enough
+    - the connection timed out after 2 unanswered resend(s)
+    - the kernel on 'server' dropped it: the service's accept queue was full
+  Next: Find out why accepts are slow, then raise the listen backlog and net.core.somaxconn.

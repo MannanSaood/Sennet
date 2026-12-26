@@ -84,7 +84,7 @@ test('brand, docs, URL restoration, reduced motion, and overflow', async ({page}
   const consoleErrors:string[]=[]; page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text())});
   await mock(page);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/'); await expect(page.getByRole('heading',{name:'Find out who killed your connection',level:1})).toBeVisible(); await expect(page.getByRole('heading',{name:/Follow the evidence/})).toBeVisible();
+  await page.goto('/'); await expect(page.getByRole('heading',{name:'Find out who killed your connection',level:1})).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang','en');
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth)).toBe(0);
   for(const asset of ['/brand/favicon.svg','/brand/sennet-symbol-dark.svg','/brand/sennet-wordmark-light.svg','/brand/sennet-og-lockup.svg']) {
@@ -104,10 +104,10 @@ test('evidence aperture preserves truth, keyboard control, and reduced motion', 
   const consoleErrors:string[]=[]; page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text())});
   await mock(page);
   await page.emulateMedia({reducedMotion:'reduce'});
-  await page.goto('/');
+  await page.goto('/platform'); await expect(page.getByRole('heading',{name:/Follow the evidence/})).toBeVisible();
   const aperture=page.locator('.evidence-aperture');
-  await expect(aperture.getByText('PRODUCT DEMONSTRATION',{exact:true})).toBeVisible();
-  await expect(page.locator('.opening__kicker')).toContainText('demo-7f34b91a');
+  await expect(aperture.getByText('Product demonstration',{exact:true})).toBeVisible();
+  await expect(aperture).toContainText('demo-7f34b91a');
   const settlement=page.getByRole('button',{name:/Settlement: Capture/});
   await settlement.focus();
   await expect(settlement).toBeFocused();

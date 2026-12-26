@@ -1,0 +1,11 @@
+13:33:46.565777 eth0  In  IP 10.16.1.2.58572 > 10.16.2.2.8080: Flags [S], seq 2392270314, win 64240, options [mss 1460,sackOK,TS val 3201873547 ecr 0,nop,wscale 10], length 0
+13:33:46.565791 eth0  Out IP 10.16.2.2.8080 > 10.16.1.2.58572: Flags [S.], seq 2655031217, ack 2392270315, win 65160, options [mss 1460,sackOK,TS val 3860513148 ecr 3201873547,nop,wscale 10], length 0
+13:33:46.565808 eth0  In  IP 10.16.1.2.58572 > 10.16.2.2.8080: Flags [.], ack 1, win 63, options [nop,nop,TS val 3201873547 ecr 3860513148], length 0
+13:33:46.565849 eth0  In  IP 10.16.1.2.58572 > 10.16.2.2.8080: Flags [P.], seq 1:5, ack 1, win 63, options [nop,nop,TS val 3201873547 ecr 3860513148], length 4: HTTP
+13:33:46.565854 eth0  Out IP 10.16.2.2.8080 > 10.16.1.2.58572: Flags [.], ack 5, win 64, options [nop,nop,TS val 3860513148 ecr 3201873547], length 0
+13:33:46.565870 eth0  Out IP 10.16.2.2.8080 > 10.16.1.2.58572: Flags [P.], seq 1:5, ack 5, win 64, options [nop,nop,TS val 3860513148 ecr 3201873547], length 4: HTTP
+13:33:46.565878 eth0  In  IP 10.16.1.2.58572 > 10.16.2.2.8080: Flags [.], ack 5, win 63, options [nop,nop,TS val 3201873547 ecr 3860513148], length 0
+13:33:46.565888 eth0  Out IP 10.16.2.2.8080 > 10.16.1.2.58572: Flags [F.], seq 5, ack 5, win 64, options [nop,nop,TS val 3860513148 ecr 3201873547], length 0
+13:33:46.606531 eth0  In  IP 10.16.1.2.58572 > 10.16.2.2.8080: Flags [.], ack 6, win 63, options [nop,nop,TS val 3201873588 ecr 3860513148], length 0
+13:33:46.866053 eth0  In  IP 10.16.1.2.58572 > 10.16.2.2.8080: Flags [P.], seq 5:13, ack 6, win 63, options [nop,nop,TS val 3201873847 ecr 3860513148], length 8: HTTP
+13:33:46.866087 eth0  Out IP 10.16.2.2.8080 > 10.16.1.2.58572: Flags [R], seq 2655031223, win 0, length 0

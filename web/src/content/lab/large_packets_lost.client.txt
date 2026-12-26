@@ -1,0 +1,5 @@
+2026-12-26 13:33:59  python3  10.15.1.2:55782 -> 10.15.2.2:8080
+  [LIKELY] Large packets are probably being lost on the path
+    - the connection timed out after 5 unanswered resend(s)
+    - small messages got through; only large packets went unanswered
+  Next: Lower the interface MTU or clamp TCP MSS, and allow ICMP 'fragmentation needed'.

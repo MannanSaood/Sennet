@@ -1,0 +1,5 @@
+2026-12-26 13:33:49  python3  10.7.1.2:53026 -> 10.7.2.2:8080
+  [PROVEN] The firewall on 'server' blocked the connection
+    - the connection timed out after 2 unanswered resend(s)
+    - the firewall on 'server' dropped 10.7.1.2:53026 -> 10.7.2.2:8080
+  Next: Review the firewall rules on 'server' for these addresses and ports.

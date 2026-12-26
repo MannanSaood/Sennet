@@ -1,0 +1,4 @@
+2026-12-26 13:33:49  python3  10.17.1.2:44458 -> 10.17.2.99:8080
+  [PROVEN] There was no working route to the destination
+    - the network reported the destination as unreachable
+  Next: Check that the server is up, then routes, subnets and security rules.

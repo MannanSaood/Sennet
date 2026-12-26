@@ -1,0 +1,5 @@
+2026-12-26 13:33:47  python3  [fd00:3:1::2]:34200 -> [fd00:3:2::2]:8080
+  [UNPROVEN] Either the other server or a device on the path sent the reset
+    - this host received a reset
+    - no recording from the other server was supplied
+  Next: Record on the other server too, then rerun with --peer.

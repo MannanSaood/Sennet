@@ -1,0 +1,5 @@
+2026-12-26 13:33:46  python3  10.8.1.2:39588 -> 10.8.2.2:8080
+  [PROVEN] The firewall on 'server' blocked the connection
+    - this host received a reset
+    - the firewall on 'server' dropped 10.8.1.2:39588 -> 10.8.2.2:8080
+  Next: Review the firewall rules on 'server' for these addresses and ports.

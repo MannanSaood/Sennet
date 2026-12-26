@@ -1,34 +1,122 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Copy, Database, Network, Route, Workflow } from 'lucide-react';
-import { SennetLogo, SennetMark } from '@/components/brand/SennetLogo';
-import { EvidenceJourney } from '@/components/marketing/EvidenceJourney';
-import { VerdictHero } from '@/components/marketing/VerdictHero';
-import { HeroEvidenceAperture } from '@/components/marketing/HeroEvidenceAperture';
+import { SiteFrame } from '@/components/layout/SiteFrame';
+import { Certainty } from '@/components/marketing/Certainty';
+import { InstallCommand } from '@/components/marketing/InstallCommand';
+import { Ladder, type LadderName } from '@/components/marketing/Ladder';
+import { TransmissionTimeline } from '@/components/marketing/TransmissionTimeline';
+import { Verdict } from '@/components/marketing/Verdict';
+import { REPOSITORY } from '@/lib/pages';
+import idle from '@/content/lab/idle_350s.both.txt?raw';
 
-const capabilities = [
-  ['Infrastructure & apps','Traces, logs, metrics, service dependencies','Available'],
-  ['Autonomous systems','Runs, handoffs, retries, token and cost provenance','Available'],
-  ['Financial operations','Exact decimals, sequence gaps, lifecycle inspection','Bounded'],
-  ['Connection failures','Cause and evidence for resets, refusals and timeouts','Linux'],
-  ['Network telemetry','Linux traffic counters and flow observations','Linux'],
-  ['Streaming data plane','Kafka ingestion and ClickHouse analytics','Evaluation'],
-  ['High availability','Replicated, multi-region production topology','Not established'],
+const problems: [LadderName, string, string, string][] = [
+  ['reset', 'connection-reset-by-peer', 'Connection reset by peer', 'Who sent the TCP RST: their code, a crashed process, or something between the two servers?'],
+  ['idle', 'idle-connection-dropped-350-seconds', 'It breaks after sitting idle', 'An AWS NAT gateway or Network Load Balancer drops idle connections after 350 seconds by default, and Azure Load Balancer after 240.'],
+  ['refused', 'connection-refused', 'Connection refused', 'Nothing was listening, or a firewall answered for the service. The error looks the same.'],
+  ['queue', 'accept-queue-full', 'Connection timed out while the service is up', 'The service accepts connections too slowly, its queue fills, and the kernel drops new ones without a word.'],
+  ['mtu', 'large-packets-mtu', 'Small requests work, large ones hang', 'Packets above the path MTU disappear, and the message that should say so is blocked.'],
+  ['reuse', 'closed-connection-reused', 'The first request after a pause fails', 'The server had already closed the connection, and the client’s pool used it anyway.'],
 ];
 
-export function HomePage(){
-  const copyInstall = () => void navigator.clipboard?.writeText('git clone https://github.com/MannanSaood/Sennet.git && cd Sennet');
-  return <div className="site-shell">
-    <header className="site-nav"><SennetLogo/><nav aria-label="Primary"><a href="#journey">Product</a><a href="#architecture">Architecture</a><Link to="/docs">Docs</Link></nav><div><Link to="/login" className="nav-login">Sign in</Link><Link to="/login" className="button button--small">Open workspace <ArrowRight/></Link></div></header>
-    <main>
-      <VerdictHero/>
-      <HeroEvidenceAperture/>
-      <EvidenceJourney/>
-      <section className="product-views"><div className="section-heading"><span className="section-index">02 / CHANGE PERSPECTIVE</span><h2>The query stays.<br/>The view changes.</h2><p>Move between time series, distributions, pipelines, agent runs, topology, and transmission timelines while preserving scope and selection.</p></div><div className="view-grid"><article className="view-card view-card--wide"><header><span>TRANSMISSION TIMELINE</span><b>Hours → milliseconds</b></header><div className="mini-timeline">{['gateway','supervisor','model / tool','payment service','settlement'].map((label,index)=><div key={label}><span>{label}</span><i style={{marginLeft:`${index*7}%`,width:`${45-index*4}%`}}/></div>)}</div></article><article className="view-card"><header><span>PIPELINE</span><b>Stage loss</b></header><div className="mini-tunnel">{[100,96,92,88,88,84].map((size,index)=><i key={`${size}-${index}`} style={{width:`${size}%`}}><span>{['accepted','validated','queued','processed','stored','queried'][index]}</span><b>{size}k</b></i>)}</div></article><article className="view-card"><header><span>AGENT RUN</span><b>Critical path</b></header><div className="mini-dag"><i/><i/><i/><i/><i/><svg viewBox="0 0 300 130"><path d="M30 65h55l45-35m-45 35 45 35m0-70h60l45 35m-105 35h60l45-35"/></svg></div></article></div></section>
-      <section className="architecture" id="architecture"><div className="section-heading"><span className="section-index">03 / ARCHITECTURE</span><h2>Evidence has a route.</h2><p>Each boundary has a different durability and trust contract. Sennet names those boundaries instead of collapsing them into a “live” badge.</p></div><div className="architecture__map">{[[Route,'Collect','OTLP + domain events','Persistent queues'],[Network,'Admit','Authenticated gateway','Bounded validation'],[Workflow,'Process','Durable event log','At-least-once'],[Database,'Investigate','ClickHouse + query service','Tenant + time bounded']].map(([Icon,title,detail,boundary],index)=><article key={String(title)}><span>{String(index+1).padStart(2,'0')}</span><Icon/><h3>{title as string}</h3><p>{detail as string}</p><small>{boundary as string}</small></article>)}</div></section>
-      <section className="capability-section"><div className="section-heading"><span className="section-index">04 / CURRENT BOUNDARIES</span><h2>Specific by design.<br/>Honest by default.</h2></div><div className="capability-table" role="table" aria-label="Capability status"><div className="capability-row capability-row--head" role="row"><span>Domain</span><span>Current surface</span><span>Status</span></div>{capabilities.map(row=><div className="capability-row" role="row" key={row[0]}><strong>{row[0]}</strong><span>{row[1]}</span><em className={row[2].startsWith('Not')?'is-unavailable':''}>{row[2]}</em></div>)}</div><p className="truth-note">Measured local evaluation: 12,000 accepted / durable / stored events with zero lost in the recorded release harness. This is not a production capacity or availability claim.</p></section>
-      <section className="install-path"><div><span className="section-index">05 / FIRST SIGNAL</span><h2>From checkout<br/>to evidence.</h2><p>Run the local evaluation stack, authenticate, then send explicit fixture or real OTLP data. Demo data is never substituted into a workspace.</p><Link to="/docs/quickstart" className="text-link">Read the complete quickstart <ArrowRight/></Link></div><ol><li><span>01</span><div><strong>Start the control and query service</strong><code>cd backend &amp;&amp; go run .</code></div></li><li><span>02</span><div><strong>Start the product workspace</strong><code>cd web &amp;&amp; npm ci &amp;&amp; npm run dev</code></div></li><li><span>03</span><div><strong>Send a clearly labelled evaluation fixture</strong><code>python examples/send_fixture.py</code></div></li></ol><button className="copy-action" onClick={copyInstall}><Copy/> Copy repository start</button></section>
-      <section className="closing"><SennetMark/><span className="section-index">OBSERVE THE WHOLE SYSTEM</span><h2>Find the exact<br/>dependency that changed the outcome.</h2><Link to="/login" className="button">Open the workspace <ArrowRight/></Link></section>
+export function HomePage() {
+  return <SiteFrame>
+    <main id="main">
+      <section className="hero" aria-labelledby="hero-title">
+        <div className="hero__copy">
+          <h1 id="hero-title">Find out who killed your connection</h1>
+          <p>
+            <strong>Connection reset by peer</strong> and <strong>connection timed out</strong> say what
+            happened, not who did it. Sennet records how TCP connections end, inside the Linux kernel, and
+            tells you the cause, the evidence and the fix. If it cannot prove it, it says so.
+          </p>
+          <InstallCommand />
+          <p className="hero__note">Linux 5.8 or newer. No account, no API key, no server: nothing leaves the machine.</p>
+        </div>
+        <Ladder name="hero" className="is-drawn" />
+      </section>
+
+      <figure className="verdict">
+        <figcaption>
+          <p>What Sennet says about the failure drawn above.</p>
+          <p>This is real output from the <a href={`${REPOSITORY}/blob/main/tests/failure_lab.py`}>failure lab</a>: a NAT that forgets idle connections after 350 seconds, recorded on both servers.</p>
+          <p><Link to="/docs/connection-failures">Read the guide</Link></p>
+        </figcaption>
+        <pre><Verdict command="sennet why client.jsonl --peer server.jsonl" output={idle.trim()} /></pre>
+      </figure>
+
+      <section className="band" aria-labelledby="problems-title">
+        <h2 id="problems-title">Connection refused, reset or timed out? Find the cause</h2>
+        <p className="band__intro">Start from what you see. Each page gives the short answer, how to check by hand with standard Linux tools, and what Sennet adds.</p>
+        <ul className="problems">
+          {problems.map(([drawing, slug, title, detail]) => <li key={slug}>
+            <Link to={`/docs/${slug}`}>
+              <Ladder name={drawing} full />
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </Link>
+          </li>)}
+        </ul>
+      </section>
+
+      <section className="band band--split" aria-labelledby="how-title">
+        <div>
+          <h2 id="how-title">eBPF TCP troubleshooting without reading packets</h2>
+          <p>Small eBPF probes in the kernel note how each connection opens, waits, retries and ends. They never record packet contents.</p>
+        </div>
+        <dl className="points">
+          <div><dt>The evidence is from before the failure</dt><dd>Every connection keeps a short flight recording, so you do not have to reproduce the problem with a capture running.</dd></div>
+          <div><dt>Both servers can be compared</dt><dd>Give it a recording from each end and it can prove which one ended the connection, or that neither did. This normally works through NAT.</dd></div>
+          <div><dt>You get a cause and a next step</dt><dd>Resets, refusals, timeouts, firewall drops, full accept queues, oversized packets, idle timeouts and crashed processes each get a named cause.</dd></div>
+        </dl>
+      </section>
+
+      <section className="doubt" aria-labelledby="doubt-title">
+        <div className="band">
+          <h2 id="doubt-title">If it cannot prove it, it says so.</h2>
+          <p className="band__intro">Every verdict carries one of three labels.</p>
+          <dl className="labels">
+            <div><dt><Certainty level="PROVEN" /></dt><dd>A kernel directly observed it.</dd></div>
+            <div><dt><Certainty level="LIKELY" /></dt><dd>The recorded pattern fits this cause, but it was not observed directly.</dd></div>
+            <div><dt><Certainty level="UNPROVEN" /></dt><dd>The cause was not observed. The next step says how to find out.</dd></div>
+          </dl>
+          <div className="limits">
+            <h3>What it cannot do</h3>
+            <ul>
+              <li>It cannot name a device between two servers, only place it there by ruling both servers out.</li>
+              <li>It covers TCP, not UDP or QUIC.</li>
+              <li>Firewall drops need Linux 5.17 or newer.</li>
+              <li>It has not been tested on real ARM64 machines, on kernels older than 6.8, or behind real cloud load balancers.</li>
+              <li>For anything that needs the packets themselves, use tcpdump or Wireshark. <Link to="/docs/compare">See when another tool is the better choice</Link></li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section className="band band--split" id="install" aria-labelledby="install-title">
+        <div>
+          <h2 id="install-title">Install it and watch</h2>
+          <p>One program, on x86-64 or ARM64. <Link to="/docs/installation">All install options</Link></p>
+        </div>
+        <div className="install-steps">
+          <InstallCommand />
+          <dl>
+            <div><dt>Explain failures as they happen</dt><dd><code>sudo sennet watch</code></dd></div>
+            <div><dt>Record on each server, for later</dt><dd><code>sudo sennet record -o client.jsonl</code></dd></div>
+            <div><dt>Compare the two recordings</dt><dd><code>sennet why client.jsonl --peer server.jsonl</code></dd></div>
+          </dl>
+        </div>
+      </section>
+
+      <section className="also" aria-labelledby="platform-title">
+        <div>
+          <h2 id="platform-title">The optional platform</h2>
+          <p>The repository also holds a self-hosted server and web workspace for traces, logs, metrics, agent runs and financial events. You do not need it for connection failures, and it does not show them yet. It is an evaluation build, not production-ready.</p>
+          <p><Link to="/platform">See the platform</Link></p>
+        </div>
+        <figure className="view-card">
+          <header><span>Transmission timeline</span><b>Demonstration</b></header>
+          <TransmissionTimeline />
+        </figure>
+      </section>
     </main>
-    <footer className="site-footer"><SennetLogo/><p>Self-hosted connected observability.<br/>Capacity depends on your measured deployment.</p><nav><Link to="/docs">Documentation</Link><Link to="/docs/architecture">Architecture</Link><a href="https://github.com/MannanSaood/Sennet" rel="noreferrer">Source</a></nav><span>© 2026 Sennet</span></footer>
-  </div>;
+  </SiteFrame>;
 }

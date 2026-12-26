@@ -1,0 +1,7 @@
+PING 10.15.2.2 (10.15.2.2) 1200(1228) bytes of data.
+1208 bytes from 10.15.2.2: icmp_seq=1 ttl=63 time=0.033 ms
+1208 bytes from 10.15.2.2: icmp_seq=2 ttl=63 time=0.035 ms
+
+--- 10.15.2.2 ping statistics ---
+2 packets transmitted, 2 received, 0% packet loss, time 1055ms
+rtt min/avg/max/mdev = 0.033/0.034/0.035/0.001 ms

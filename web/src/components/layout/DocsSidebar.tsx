@@ -1,5 +1,27 @@
 import { useMemo, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { Search } from 'lucide-react';
-import { docsNavigation } from '@/content/docs/navigation';
-export function DocsSidebar(){const location=useLocation();const [query,setQuery]=useState('');const sections=useMemo(()=>{const filtered=docsNavigation.filter(item=>`${item.title} ${item.description}`.toLowerCase().includes(query.toLowerCase()));return [...new Set(filtered.map(item=>item.section))].map(section=>({section,items:filtered.filter(item=>item.section===section)}))},[query]);return <aside className="docs-sidebar"><label><Search/><input type="search" value={query} onChange={event=>setQuery(event.target.value)} placeholder="Search documentation" aria-label="Search documentation"/><kbd>/</kbd></label><nav aria-label="Documentation">{sections.map(group=><section key={group.section}><h2>{group.section}</h2>{group.items.map(item=><Link key={item.slug} to={item.slug==='introduction'?'/docs':`/docs/${item.slug}`} className={(location.pathname==='/docs'&&item.slug==='introduction')||location.pathname===`/docs/${item.slug}`?'active':''}><span>{item.title}</span><small>{item.description}</small></Link>)}</section>)}</nav><div className="docs-sidebar__status"><i/> Documentation matches the current release boundary</div></aside>}
+import { NavLink } from 'react-router-dom';
+import { docPath, docsNavigation } from '@/content/docs/navigation';
+
+export function DocsSidebar() {
+  const [query, setQuery] = useState('');
+  const [open, setOpen] = useState(false);
+  const sections = useMemo(() => {
+    const wanted = query.trim().toLowerCase();
+    const found = docsNavigation.filter(item => `${item.title} ${item.summary} ${item.description}`.toLowerCase().includes(wanted));
+    return [...new Set(found.map(item => item.section))].map(section => ({ section, items: found.filter(item => item.section === section) }));
+  }, [query]);
+
+  return <aside className={`docs-side${open ? ' is-open' : ''}`}>
+    <button type="button" className="docs-side__toggle" aria-expanded={open} aria-controls="docs-menu" onClick={() => setOpen(value => !value)}>All documentation pages</button>
+    <div id="docs-menu">
+      <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search page names" aria-label="Search documentation" />
+      <nav aria-label="Documentation">
+        {sections.map(({ section, items }) => <section key={section}>
+          <h2>{section}</h2>
+          {items.map(item => <NavLink key={item.slug} end to={docPath(item.slug)}>{item.title}</NavLink>)}
+        </section>)}
+        {sections.length ? null : <p>No page matches “{query}”.</p>}
+      </nav>
+    </div>
+  </aside>;
+}

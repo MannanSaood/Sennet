@@ -1,0 +1,6 @@
+2026-12-26 13:39:38  python3  10.20.1.2:52684 -> 10.20.2.2:8080
+  [LIKELY] A device on the path probably dropped the idle connection
+    - this host received a reset
+    - no recording from the other server was supplied
+    - the connection was silent for 352s, past the 350s AWS NAT/NLB and 240s Azure Load Balancer defaults
+  Next: Set TCP keepalive, or the client pool's idle limit, below the shortest idle timeout on the path. To confirm, record on the other server too.

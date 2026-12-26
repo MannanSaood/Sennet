@@ -1,0 +1,2 @@
+13:33:46.568881 eth0  Out IP 10.8.1.2.39588 > 10.8.2.2.8080: Flags [S], seq 2589100272, win 64240, options [mss 1460,sackOK,TS val 1068287983 ecr 0,nop,wscale 10], length 0
+13:33:46.568928 eth0  In  IP 10.8.2.2.8080 > 10.8.1.2.39588: Flags [R.], seq 0, ack 2589100273, win 0, length 0

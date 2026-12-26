@@ -1,0 +1,4 @@
+PING 10.15.2.2 (10.15.2.2) 1472(1500) bytes of data.
+
+--- 10.15.2.2 ping statistics ---
+2 packets transmitted, 0 received, 100% packet loss, time 1021ms

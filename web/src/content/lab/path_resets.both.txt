@@ -1,0 +1,5 @@
+2026-12-26 13:33:46  python3  10.13.1.2:52762 -> 10.13.2.2:8080
+  [PROVEN] Something between the two servers reset the connection
+    - this host received a reset
+    - 'server' recorded the whole connection and never sent a reset
+  Next: Check load balancers, firewalls and proxies on the path.

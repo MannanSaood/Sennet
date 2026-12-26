@@ -1,8 +1,13 @@
 {
-    "rewrites": [
-        {
-            "source": "/(.*)",
-            "destination": "/index.html"
-        }
-    ]
+  "trailingSlash": false,
+  "redirects": [
+    { "source": "/docs/introduction", "destination": "/docs", "permanent": true }
+  ],
+  "rewrites": [
+    { "source": "/(login|register|dashboard)", "destination": "/app.html" },
+    { "source": "/dashboard/(traces|logs|metrics|traffic|agents|finance|map|settings|alerts)", "destination": "/app.html" }
+  ],
+  "headers": [
+    { "source": "/(login|register|dashboard|dashboard/.*|app.html)", "headers": [{ "key": "X-Robots-Tag", "value": "noindex" }] }
+  ]
 }

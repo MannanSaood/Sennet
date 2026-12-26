@@ -1,4 +1,16 @@
-import { Navbar } from '@/components/layout/Navbar';
+import type { ReactNode } from 'react';
+import { SiteFrame } from '@/components/layout/SiteFrame';
 import { DocsSidebar } from '@/components/layout/DocsSidebar';
-import { Footer } from '@/components/layout/Footer';
-export function DocsLayout({children,toc}:{children:React.ReactNode;toc?:{id:string;label:string}[]}){return <div className="docs-shell"><Navbar/><div className="docs-body"><DocsSidebar/><main className="docs-main">{children}</main><aside className="docs-toc" aria-label="On this page"><span>ON THIS PAGE</span>{toc?.map(item=><a key={item.id} href={`#${item.id}`}>{item.label}</a>)}<a href="#top">Back to top ↑</a></aside></div><Footer/></div>}
+
+export function DocsLayout({ children, toc = [] }: { children?: ReactNode; toc?: { id: string; label: string }[] }) {
+  return <SiteFrame>
+    <div className="docs">
+      <DocsSidebar />
+      <main id="main">{children}</main>
+      {toc.length > 1 ? <nav className="docs-toc" aria-label="On this page">
+        <h2>On this page</h2>
+        {toc.map(item => <a key={item.id} href={`#${item.id}`}>{item.label}</a>)}
+      </nav> : null}
+    </div>
+  </SiteFrame>;
+}

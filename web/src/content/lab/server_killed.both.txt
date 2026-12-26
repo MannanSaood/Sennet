@@ -1,0 +1,5 @@
+2026-12-26 13:33:46  python3  10.5.1.2:58934 -> 10.5.2.2:8080
+  [PROVEN] A process on 'server' ended while the connection was open
+    - this host received a reset
+    - on 'server', process 'unknown' was killed (SIGKILL)
+  Next: Check why it ended: crash logs, out-of-memory kills, or a deploy.

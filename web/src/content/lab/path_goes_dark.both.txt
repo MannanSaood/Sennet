@@ -1,0 +1,5 @@
+2026-12-26 13:33:59  python3  10.14.1.2:45786 -> 10.14.2.2:8080
+  [UNPROVEN] The other side stopped answering; the cause was not observed
+    - the connection timed out after 6 unanswered resend(s)
+    - the recording from 'server' does not cover the whole connection, so it cannot be ruled out
+  Next: Check devices between the servers: security groups, routes and load balancers.

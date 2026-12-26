@@ -1,0 +1,5 @@
+2026-12-26 13:33:49  python3  10.9.1.2:39830 -> 10.9.2.2:8080
+  [PROVEN] The firewall on this host blocked the connection
+    - the connection timed out after 2 unanswered resend(s)
+    - the firewall on this host dropped 10.9.1.2:39830 -> 10.9.2.2:8080
+  Next: Review the firewall rules on this host for these addresses and ports.

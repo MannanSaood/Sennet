@@ -1,0 +1,5 @@
+2026-12-26 13:33:46  python3  10.5.1.2:58934 -> 10.5.2.2:8080
+  [UNPROVEN] Either the other server or a device on the path sent the reset
+    - this host received a reset
+    - no recording from the other server was supplied
+  Next: Record on the other server too, then rerun with --peer.

@@ -1,0 +1,5 @@
+2026-12-26 13:33:46  python3  10.6.1.2:39592 -> 10.6.2.2:8080
+  [PROVEN] Nothing was listening on 10.6.2.2:8080
+    - this host received a reset
+    - 'server' answered that nothing was listening
+  Next: Start the service, or check its address and port.

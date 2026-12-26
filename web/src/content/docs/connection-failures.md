@@ -71,6 +71,15 @@ only recognises the documented 350-second AWS and 240-second Azure defaults.
 Both ends are matched by TCP sequence numbers, so this normally works through NAT. A proxy or load
 balancer that opens its own connection to the server is a real endpoint: compare each leg separately.
 
+## Look up a problem
+
+- [Connection reset by peer: who sent the RST?](https://sennet.vercel.app/docs/connection-reset-by-peer)
+- [Idle connections dropped after 350 or 240 seconds](https://sennet.vercel.app/docs/idle-connection-dropped-350-seconds)
+- [Connection refused: nothing listening, or a firewall?](https://sennet.vercel.app/docs/connection-refused)
+- [Timeouts because the accept queue is full](https://sennet.vercel.app/docs/accept-queue-full)
+- [Large packets disappear: MTU problems](https://sennet.vercel.app/docs/large-packets-mtu)
+- [Reset after reusing a closed connection](https://sennet.vercel.app/docs/closed-connection-reused)
+
 ## Limits
 
 - A device between the servers cannot be named, only placed there by ruling both servers out.

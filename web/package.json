@@ -5,12 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && vite build && vite build --ssr src/prerender.ts --outDir dist-ssr && node scripts/prerender.mjs && npm run check",
+    "check": "node scripts/check-dist.mjs",
     "lint": "eslint .",
     "test:browser": "playwright test",
-    "preview": "vite preview"
+    "preview": "node scripts/serve.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/overpass": "^6.0.0",
+    "@fontsource-variable/overpass-mono": "^6.0.0",
     "@hookform/resolvers": "^5.2.2",
     "@tailwindcss/vite": "^4.1.18",
     "@tanstack/react-query": "^5.90.20",

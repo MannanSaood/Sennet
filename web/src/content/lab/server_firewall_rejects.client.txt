@@ -1,0 +1,5 @@
+2026-12-26 13:33:46  python3  10.8.1.2:39588 -> 10.8.2.2:8080
+  [LIKELY] The connection was refused before it opened
+    - this host received a reset
+    - no recording from the other server was supplied
+  Next: Check that the service is listening on that port and that no firewall rejects it.

@@ -1,73 +1,20 @@
-# React + TypeScript + Vite
+# Sennet website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+One Vite and React project, with two parts:
 
-Currently, two official plugins are available:
+- **The public site**: home, `/platform` and `/docs`. The build writes each page out as HTML, so it can be read without JavaScript.
+- **The workspace** of the optional platform: `/login`, `/register` and `/dashboard`. It runs in the browser and stays out of search engines.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+| Command | What it does |
+|---|---|
+| `npm run dev` | Runs it locally, without pre-rendering |
+| `npm run build` | Builds it, writes every public page as HTML, and checks each page's text, title, canonical address and links |
+| `npm run preview` | Serves the build at `127.0.0.1:4173` with the same routes as Vercel |
+| `npm run test:browser` | Runs the browser tests against the build, so build first. Set `BROWSER_CHANNEL=chrome` to use the Chrome you already have |
 
-## React Compiler
+To add or change things:
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- **A docs page:** add the Markdown file to `src/content/docs/` and an entry to `navigation.ts` beside it. The sitemap follows.
+- **Example output:** never type it. Write `{{lab:name}}` in the Markdown to include `src/content/lab/name.txt`, which `tests/capture_lab_output.py` records from real failures.
+- **A workspace route:** add it to `vercel.json` and `deploy/nginx.conf` too, or opening it directly returns 404.
+- **The look of the public site:** it is all in `src/site.css`. Red marks whatever ended a connection, and nothing else.

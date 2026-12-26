@@ -1,0 +1,5 @@
+2026-12-26 13:33:49  python3  10.10.1.2:60354 -> 10.10.2.2:8080
+  [UNPROVEN] Nothing answered the connection attempt; the cause was not observed
+    - the connection timed out after 2 unanswered resend(s)
+    - no recording from the other server was supplied
+  Next: Record on the other server too, then rerun with --peer.
