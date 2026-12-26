@@ -9,6 +9,7 @@
   <p>Sennet records how TCP connections end, inside the Linux kernel, and tells you<br>the cause, the evidence and the fix. If it cannot prove it, it says so.</p>
 
   <p>
+    <a href="https://sennet.vercel.app">Website</a> ·
     <a href="docs/connection-failures.md">Guide</a> ·
     <a href="tests/failure_lab.py">Failure lab</a> ·
     <a href="docs/architecture.md">How it works</a> ·
@@ -18,13 +19,16 @@
 
 ```console
 $ sennet why client.jsonl --peer server.jsonl
-2026-01-01 00:05:53  orders-api  10.0.1.15:48210 -> 10.0.2.40:5432
+2026-12-26 13:39:38  python3  10.20.1.2:52684 -> 10.20.2.2:8080
   [LIKELY] A device between the two servers dropped the idle connection
     - this host received a reset
-    - 'payments-db' recorded the whole connection and never sent a reset
+    - 'server' recorded the whole connection and never sent a reset
     - the connection was silent for 352s, past the 350s AWS NAT/NLB and 240s Azure Load Balancer defaults
   Next: Set TCP keepalive, or the client pool's idle limit, below the shortest idle timeout on the path.
 ```
+
+That is real output from the [failure lab](tests/failure_lab.py): a NAT that forgets idle connections after
+350 seconds, recorded on both servers.
 
 ## Try it
 
@@ -36,6 +40,18 @@ sudo sennet watch
 ```
 
 No account, no API key, no server: nothing leaves the machine.
+
+## Start from what you see
+
+- [Connection reset by peer](https://sennet.vercel.app/docs/connection-reset-by-peer): find out who sent the TCP RST
+- [Idle connection dropped after 350 seconds](https://sennet.vercel.app/docs/idle-connection-dropped-350-seconds): AWS NAT gateways and load balancers
+- [Connection refused](https://sennet.vercel.app/docs/connection-refused): nothing listening, or a firewall
+- [Connection timed out while the service is up](https://sennet.vercel.app/docs/accept-queue-full): a full accept queue
+- [Small requests work, large ones hang](https://sennet.vercel.app/docs/large-packets-mtu): an MTU problem
+- [The first request after a pause fails](https://sennet.vercel.app/docs/closed-connection-reused): a closed connection reused
+
+Each page also shows how to check by hand with `ss`, `tcpdump` or `nstat`. For other jobs, see
+[when tcpdump, Wireshark, Retina or Inspektor Gadget is the better choice](https://sennet.vercel.app/docs/compare).
 
 ## Why use it
 

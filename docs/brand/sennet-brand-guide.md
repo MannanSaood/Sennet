@@ -14,6 +14,17 @@ The Sennet mark combines two balanced observation fields around one routed `S` p
 
 The chosen direction followed exploration of routed S, convergence, layered evidence, orbital signal, split field, and branch-to-result concepts. The revised signal aperture keeps the routed-S idea but gives it the balanced mass and compact silhouette selected during visual review.
 
+## The public website
+
+The website draws TCP the way engineers do: one line per machine, time running down, with an arrow for each packet. The drawings are in `web/src/components/marketing/Ladder.tsx`, and the styles in `web/src/site.css`.
+
+- The colors are quiet: sea mist (`#dde8e4`), slate (`#22323a`) and near-white. Dark slate is for terminals and product panels, not whole sections.
+- Red (`#b23f3b`) marks whatever ended the connection. It is never used for anything else.
+- Type is Overpass and Overpass Mono, which come from road signs. Headings are sentence case.
+- Terminal output is real, and printed exactly as the tool prints it.
+
+The signed-in workspace keeps the colors and type below.
+
 ## Construction and spacing
 
 The master symbol uses a 64 × 64 unit grid, two opposing fields, a 4.5-unit round route, and two 5.5-unit terminal nodes. Preserve clear space equal to one terminal-node diameter (11 units) on every side. Keep both fields optically equal in weight and never close the central aperture.
