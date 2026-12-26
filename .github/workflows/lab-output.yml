@@ -1,0 +1,25 @@
+name: Capture lab output
+# Produces the tool output shown on the website. Download the artifact into web/src/content/lab.
+on:
+  workflow_dispatch:
+  push:
+    paths: [tests/capture_lab_output.py, .github/workflows/lab-output.yml]
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y nftables tcpdump
+      - name: Download the released command, as the installer does
+        run: |
+          base=https://github.com/MannanSaood/Sennet/releases/latest/download
+          curl -fsSLO "$base/sennet-linux-amd64"
+          curl -fsSL "$base/checksums.txt" | grep ' sennet-linux-amd64$' | sha256sum -c
+          chmod +x sennet-linux-amd64
+      - run: sudo python3 tests/capture_lab_output.py ./sennet-linux-amd64 lab-output
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: lab-output, path: lab-output}
